@@ -805,17 +805,19 @@
         /* 6. If WhatsApp does not open by itself, the manual link becomes a big, obvious button */
         #wa-retry.wa-retry-hot { display: block; margin-top: 10px; padding: 12px 16px; border-radius: 999px; background: #0f7a3f; color: #fff !important; text-align: center; font-weight: 700; text-decoration: none !important; }
 
-        /* 7. Lock identical height on Add-to-Bag button and Stepper Pill so the price row never shifts vertically */
+        /* 7. One height for every Add-to-Bag button (products + bundle) and the Stepper Pill, so buttons match and the price row never shifts */
         [data-product-add],
-        [data-product-stepper] {
-            height: 44px;
+        [data-product-stepper],
+        button[onclick^="addDuoBundle"] {
+            height: 48px;
             padding-top: 0 !important;
             padding-bottom: 0 !important;
             box-sizing: border-box;
         }
         @media (min-width: 1024px) {
             [data-product-add],
-            [data-product-stepper] {
+            [data-product-stepper],
+            button[onclick^="addDuoBundle"] {
                 height: 50px;
             }
         }
@@ -913,6 +915,9 @@
         /* Label clean-up (Dec 2026) */
         .ing-pill { text-transform: none; letter-spacing: 0.03em; font-size: 12px; }
         .rv-meta { text-transform: none; letter-spacing: 0.01em; font-size: 13px; }
+        .legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; padding-top: 20px; font-size: 12px; letter-spacing: 0.04em; }
+        .legal-links a { color: rgba(250,247,242,0.65); text-decoration: none; padding: 8px 2px; transition: color .3s; }
+        .legal-links a:hover { color: #c8a45d; }
         .pill-hint { font-size: 12px; color: rgba(22,19,17,0.6); font-weight: 500; }
         @media (max-width: 639px) {
             .card-meta { letter-spacing: 0.16em; }
@@ -2142,6 +2147,11 @@
                 </div>
 
             </div>
+            <nav class="legal-links" aria-label="Policies">
+                <a href="privacy.html">Privacy</a>
+                <a href="returns.html">Returns &amp; exchanges</a>
+                <a href="terms.html">Terms</a>
+            </nav>
             <div class="pt-6 text-center text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.25em] text-cream/35">
                 &copy; 2026 Elora Beauty by Rabi. Handcrafted in Pakistan. All rights reserved.
             </div>
