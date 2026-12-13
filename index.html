@@ -3530,16 +3530,16 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
             setTimeout(() => { window._eloraSending = false; updateDeliveryDisplay(); }, 4000);
             const sameOrderKey = JSON.stringify([bag.oil, bag.cream, name, phoneClean, city, addr]);
             // Same order sent again, or an order changed with "Change this order", keeps its number (within 30 minutes)
-            let orderNumber = '', orderUpdated = false;
+            let orderNumber = '', orderUpdated = false, previousPhone = '';
             try {
                 const lastOrder = JSON.parse(localStorage.getItem('elora_last_order') || 'null');
                 if (lastOrder && lastOrder.number && Date.now() - lastOrder.at < 30 * 60 * 1000) {
                     if (lastOrder.key === sameOrderKey) orderNumber = lastOrder.number;
-                    else if (lastOrder.editing) { orderNumber = lastOrder.number; orderUpdated = true; }
+                    else if (lastOrder.editing) { orderNumber = lastOrder.number; orderUpdated = true; previousPhone = lastOrder.phone || ''; }
                 }
             } catch (e) {}
             if (!orderNumber) orderNumber = makeOrderNumber();
-            try { localStorage.setItem('elora_last_order', JSON.stringify({ key: sameOrderKey, number: orderNumber, at: Date.now() })); } catch (e) {}
+            try { localStorage.setItem('elora_last_order', JSON.stringify({ key: sameOrderKey, number: orderNumber, phone: phoneClean, at: Date.now() })); } catch (e) {}
 
             const msg = ['Hello, I would like to place an order.', `Order No: ${orderNumber}${orderUpdated ? ' (updated)' : ''}`];
             let raw = 0;
@@ -3598,7 +3598,7 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
             saveOrderInBackground({
                 number: orderNumber, updated: orderUpdated, oil: bag.oil, cream: bag.cream,
                 subtotal: raw, discount: disc, delivery: deliv.fee, total: grandTotal,
-                name, phone: phoneClean, city, address: addr
+                name, phone: phoneClean, previousPhone, city, address: addr
             });
 
             sentOrder = { url: waUrl, bag: { oil: bag.oil, cream: bag.cream }, total: grandTotal, number: orderNumber, at: Date.now() };

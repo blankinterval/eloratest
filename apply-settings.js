@@ -1,7 +1,7 @@
 // Copies the shop settings (prices, delivery fees, WhatsApp number) from the <script id="elora-settings">
 // block in index.html into the static text of every page: index.html, the policy pages, 404.html and
-// Google's product data (JSON-LD). Also writes functions/api/_settings.js, which the order-saving
-// code uses to check totals. Run by build.bat / build.sh. Needs Node.js.
+// Google's product data (JSON-LD). Also writes functions/api/_settings.js and functions/api/_city.js,
+// which the order-saving code uses to check totals and the delivery fee. Run by build.bat / build.sh. Needs Node.js.
 const fs = require('fs');
 const vm = require('vm');
 
@@ -55,3 +55,19 @@ fs.mkdirSync('functions/api', { recursive: true });
 const oldSettings = fs.existsSync(settingsFile) ? fs.readFileSync(settingsFile, 'utf8') : '';
 if (oldSettings !== settingsJs) { fs.writeFileSync(settingsFile, settingsJs); console.log('Updated ' + settingsFile); }
 else console.log('No change needed in ' + settingsFile);
+
+// The Islamabad / Rawalpindi city matching, copied from index.html so the server decides the delivery fee
+// exactly the way the page does
+const cityFile = 'functions/api/_city.js';
+const pageCode = fs.readFileSync('index.html', 'utf8');
+const cityStart = pageCode.indexOf('function editDistance(');
+const cityEnd = pageCode.indexOf('function getDeliveryInfo(');
+if (cityStart < 0 || cityEnd < cityStart) {
+    console.log('WARNING: could not find the city matching code in index.html, so ' + cityFile + ' was left as it was');
+} else {
+    const cityJs = '// Written by apply-settings.js from the city matching code in index.html. Don\'t edit by hand.\n'
+        + pageCode.slice(cityStart, cityEnd).trim().replace(/^ {8}/gm, '') + '\n\nexport { isTwinCitiesMatch };\n';
+    const oldCity = fs.existsSync(cityFile) ? fs.readFileSync(cityFile, 'utf8') : '';
+    if (oldCity !== cityJs) { fs.writeFileSync(cityFile, cityJs); console.log('Updated ' + cityFile); }
+    else console.log('No change needed in ' + cityFile);
+}

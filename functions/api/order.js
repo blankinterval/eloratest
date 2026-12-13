@@ -6,10 +6,11 @@
 // check (for example when an ad blocker stops the check from loading) are still saved, marked
 // verified = 0, so no real order is lost. At most 200 unverified orders are saved per day.
 //
-// Totals are checked against the shop settings (functions/api/_settings.js, written by the build).
-// A mismatch is saved with a note rather than refused.
+// Totals and the delivery fee are checked against the shop settings and city rules (functions/api/_settings.js
+// and _city.js, both written by the build). A mismatch is saved with a note rather than refused.
 
 import SHOP from './_settings.js';
+import { isTwinCitiesMatch } from './_city.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
     status,
@@ -52,9 +53,8 @@ function checkTotals(o) {
     const problems = [];
     if (o.subtotal !== subtotal) problems.push(`subtotal should be ${subtotal}`);
     if (o.discount !== discount) problems.push(`discount should be ${discount}`);
-    if (o.delivery !== SHOP.deliveryTwinCities && o.delivery !== SHOP.deliveryNationwide) {
-        problems.push(`delivery should be ${SHOP.deliveryTwinCities} or ${SHOP.deliveryNationwide}`);
-    }
+    const delivery = isTwinCitiesMatch(o.city) ? SHOP.deliveryTwinCities : SHOP.deliveryNationwide;
+    if (o.delivery !== delivery) problems.push(`delivery for this city should be ${delivery}`);
     if (o.total !== o.subtotal - o.discount + o.delivery) problems.push('total does not add up');
     return problems.length ? 'Totals check: ' + problems.join('; ') : '';
 }
@@ -84,19 +84,22 @@ export async function onRequestPost({ request, env }) {
         verified = (await passesTurnstile(text(b.token, 2048), env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'))) ? 1 : 0;
     }
 
-    const note = checkTotals({ oil, cream, subtotal, discount, delivery, total });
+    const note = checkTotals({ oil, cream, subtotal, discount, delivery, total, city });
     const source = text(typeof b.source === 'string' ? b.source : JSON.stringify(b.source || ''), 600);
     const fbp = text(b.fbp, 200), fbc = text(b.fbc, 300), ttp = text(b.ttp, 200);
     const now = new Date(), iso = now.toISOString(), pk = pakistanTime(now);
 
-    // The same order sent again, or changed with "Change this order", keeps its number: update its row
-    const existing = await env.DB.prepare('SELECT id FROM orders WHERE number = ? AND phone = ?').bind(number, phone).first();
+    // The same order sent again, or changed with "Change this order", keeps its number: update its row.
+    // A changed order is found by the phone number it was first saved with, in case the customer changed it.
+    const previousPhone = b.updated === true && /^03\d{9}$/.test(text(b.previousPhone, 20)) ? text(b.previousPhone, 20) : phone;
+    const existing = await env.DB.prepare('SELECT id FROM orders WHERE number = ? AND phone IN (?, ?) ORDER BY id DESC')
+        .bind(number, previousPhone, phone).first();
     if (existing) {
         await env.DB.prepare(
             `UPDATE orders SET updated_at = ?, oil_qty = ?, cream_qty = ?, subtotal = ?, discount = ?, delivery = ?, total = ?,
-             name = ?, city = ?, address = ?, sent_count = sent_count + 1, check_note = ?,
-             verified = MAX(COALESCE(verified, 0), COALESCE(?, 0)) WHERE id = ?`
-        ).bind(iso, oil, cream, subtotal, discount, delivery, total, name, city, address, note, verified, existing.id).run();
+             name = ?, phone = ?, city = ?, address = ?, sent_count = sent_count + 1, check_note = ?,
+             verified = CASE WHEN ? IS NULL THEN verified ELSE MAX(COALESCE(verified, 0), ?) END WHERE id = ?`
+        ).bind(iso, oil, cream, subtotal, discount, delivery, total, name, phone, city, address, note, verified, verified, existing.id).run();
         return json({ ok: true, number, updated: true });
     }
 
