@@ -2324,8 +2324,13 @@
             }
         }
 
+        let _headerScrolled = null;
         function onScroll() {
-            if (window.scrollY > 80) {
+            // Only touch the header when it crosses the 80px line, not on every scroll frame
+            const scrolled = window.scrollY > 80;
+            if (scrolled === _headerScrolled) { barState(); updateRailTarget(); return; }
+            _headerScrolled = scrolled;
+            if (scrolled) {
                 header.classList.add('bg-travertine/95', 'backdrop-blur-md', 'text-espresso', 'line-b', 'py-2.5', 'md:py-3.5', 'lg:py-4');
                 header.classList.remove('text-cream', 'py-3.5', 'md:py-5', 'lg:py-7', 'bg-gradient-to-b', 'from-espresso/85', 'to-transparent');
             } else {
@@ -2775,21 +2780,26 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             return b;
         });
 
-        let railTgt = 0, railCur = 0, railRaf = 0, lastRailIdx = -1;
+        let railTgt = 0, railCur = 0, railRaf = 0, lastRailIdx = -1, lastRailP = -1;
 
+        // Writes to the page only what actually changed, so scrolling elsewhere on the page costs nothing here
         function drawRail(p, i) {
+            if (p === lastRailP && i === lastRailIdx) return;
+            lastRailP = p;
             const m = Math.round(p * 480);
             const h = String((m / 60) | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
             const T = p < 0.5 ? 24 + p * 40 : p < 0.75 ? 44 : 44 - (p - 0.75) * 64;
 
             pinnedTrackEl.style.setProperty('--p', p);
-            if (rbEl) rbEl.textContent = h;
-            if (rcEl) rcEl.textContent = Math.round(T) + '°C';
+            const temp = Math.round(T) + '°C';
+            if (rbEl && rbEl.textContent !== h) rbEl.textContent = h;
+            if (rcEl && rcEl.textContent !== temp) rcEl.textContent = temp;
 
             railNodes.forEach((n, k) => {
                 n.classList.toggle('l', k / 3 <= p + 0.001);
                 n.classList.toggle('on', k === i);
-                n.setAttribute('aria-current', k === i ? 'step' : 'false');
+                const cur = k === i ? 'step' : 'false';
+                if (n.getAttribute('aria-current') !== cur) n.setAttribute('aria-current', cur);
             });
             pinnedCards.forEach((c, k) => {
                 c.classList.toggle('on', k === i);
@@ -2809,7 +2819,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             const r = pinnedTrackEl.getBoundingClientRect();
             const scrollable = Math.max(1, r.height - window.innerHeight);
             railTgt = Math.min(1, Math.max(0, -r.top / scrollable));
-            if (!railRaf) railRaf = requestAnimationFrame(railLoop);
+            if (!railRaf && (railTgt !== railCur || lastRailP < 0)) railRaf = requestAnimationFrame(railLoop);
         }
 
         function railLoop() {
