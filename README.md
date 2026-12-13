@@ -28,6 +28,19 @@ Customers fill their bag and check out. The site saves the order with an order n
 | `apply-settings.js`, `build.bat`, `build.sh`, `inline-css.js`, `input.css`, `tailwind.config.js`, `tailwind.min.css` | Build kit (see below) |
 | `CNAME` | Left over from GitHub Pages and harmless. The site is served by Cloudflare Pages |
 
+## Lighter look for slow browsers
+
+The frosted-glass blur (the bag overlay, the header once you scroll, the photo labels) is cheap when a browser uses the graphics card, but slow when it can't. So some browsers get a lighter look, with the blur swapped for slightly darker solid colours:
+
+- **Firefox, always.** It draws blur slowly even on fast computers, and the page can't measure that.
+- **Browsers drawing without the graphics card**, for example when hardware acceleration is off. This is checked once, at the first scroll or bag opening.
+- **Browsers that are visibly slow** while scrolling or opening the bag.
+
+A detected slow browser keeps the lighter look for 7 days. Chrome, Edge, Safari and Opera normally keep the blur.
+
+- **To see either look:** add `?fx=lite` or `?fx=full` to the address. `?fx=full` also clears the saved choice on that browser.
+- **Where it lives in `index.html`:** the `<style id="lite-fx">` block holds the colours, and the "Lighter effects" script decides when to switch. It turns off every blur automatically, so a new blurred element needs no extra work.
+
 ## Changing prices, delivery fees or the WhatsApp number
 
 1. In `index.html`, find the **SHOP SETTINGS** block near the top and change the numbers.
