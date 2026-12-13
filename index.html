@@ -2529,7 +2529,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
         attachDrawerSwipe(document.getElementById('mobile-drawer'), 'left', () => toggleMobileMenu());
         attachDrawerSwipe(document.getElementById('bag-drawer'), 'right', () => closeBag());
 
-        // 3. Mobile 3-Tab Product Switcher (Compact V4 Padding Preserved + Golden Underline + Swipe + Keyboard Arrow Support)
+        // 3. Mobile Product Tab Switcher (works with any number of tabs) (Compact V4 Padding Preserved + Golden Underline + Swipe + Keyboard Arrow Support)
         const activeProductTabs = { oil: 0, cream: 0 };
 
         function switchMobileProductTab(productKey, tabIdx, btnEl) {
@@ -2593,7 +2593,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             const key = box.getAttribute('data-swipe-tabs');
             attachHorizontalSwipe(
                 box,
-                () => switchMobileProductTab(key, Math.min(2, activeProductTabs[key] + 1)),
+                () => switchMobileProductTab(key, Math.min(document.querySelectorAll(`.${key}-m-tab`).length - 1, activeProductTabs[key] + 1)),
                 () => switchMobileProductTab(key, Math.max(0, activeProductTabs[key] - 1))
             );
         });
@@ -2824,6 +2824,25 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
 
         // 6B. Mobile Reviews Carousel Pagination Dots Sync
         const reviewsTrack = document.getElementById('reviews-track');
+        // The page ships with 3 dots. If reviews are added or removed, rebuild the dots to match the number of reviews.
+        (function matchReviewDots() {
+            const box = document.getElementById('reviews-dots');
+            const count = document.querySelectorAll('.review-card').length;
+            if (!box || !count || box.children.length === count) return;
+            const template = box.children[box.children.length > 1 ? 1 : 0];
+            if (!template) return;
+            box.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const btn = template.cloneNode(true);
+                btn.setAttribute('onclick', `scrollToReview(${i})`);
+                btn.setAttribute('aria-label', `Show review ${i + 1} of ${count}`);
+                btn.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+                btn.querySelector('.review-dot').className = i === 0
+                    ? "review-dot h-1.5 w-5 rounded-full bg-gold transition-all duration-300 pointer-events-none"
+                    : "review-dot h-1.5 w-1.5 rounded-full bg-espresso/25 transition-all duration-300 pointer-events-none";
+                box.appendChild(btn);
+            }
+        })();
         const reviewDots = document.querySelectorAll('.review-dot');
         const reviewDotBtns = document.querySelectorAll('#reviews-dots > button');
 
@@ -2837,7 +2856,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             reviewsTrack.addEventListener('scroll', () => {
                 const maxScroll = reviewsTrack.scrollWidth - reviewsTrack.clientWidth;
                 if (maxScroll <= 0) return;
-                const activeIdx = Math.min(2, Math.max(0, Math.round((reviewsTrack.scrollLeft / maxScroll) * 2)));
+                const last = reviewDots.length - 1;
+                const activeIdx = Math.min(last, Math.max(0, Math.round((reviewsTrack.scrollLeft / maxScroll) * last)));
                 reviewDots.forEach((dot, i) => {
                     dot.className = i === activeIdx
                         ? "review-dot h-1.5 w-5 rounded-full bg-gold transition-all duration-300 pointer-events-none"
