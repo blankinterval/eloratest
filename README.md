@@ -23,7 +23,8 @@ Customers fill their bag and check out. The site saves the order with an order n
 | `_headers` | Cloudflare caching and security headers |
 | `functions/api/order.js` | Saves orders to the database |
 | `functions/api/_settings.js`, `_city.js` | Prices and the Islamabad / Rawalpindi city matching, used to check order totals. **Written by the build, so don't edit them by hand** |
-| `db/schema.sql` | The structure of the orders table, kept for reference |
+| `db/schema.sql` | The structure of the orders table, kept for reference (use it to set up a new database) |
+| `db/update-2026-12-13.sql` | The two columns added to the live database on 13 Dec 2026, kept for reference |
 | `apply-settings.js`, `build.bat`, `build.sh`, `inline-css.js`, `input.css`, `tailwind.config.js`, `tailwind.min.css` | Build kit (see below) |
 | `CNAME` | Left over from GitHub Pages and harmless. The site is served by Cloudflare Pages |
 
