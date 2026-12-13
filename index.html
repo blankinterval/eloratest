@@ -2345,7 +2345,18 @@
         let _lastFocus = null;
         let _closingFromPopState = false;
 
-        function lockScroll(on) {
+        // inertDelay: the bag passes its slide time here, so the heavy "make the page behind non-interactive" step
+        // (it restyles the whole page, which is slow in Firefox) happens after the slide instead of at its start.
+        let _inertTimer = 0;
+        function setPageInert(on) {
+            const mainEl = document.querySelector('main');
+            if (mainEl) mainEl.inert = on;
+            if (header) header.inert = on;
+            if (foot) foot.inert = on;
+            if (bar) bar.inert = on;
+            if (floatingWa) floatingWa.inert = on;
+        }
+        function lockScroll(on, inertDelay = 0, afterInert) {
             const root = document.documentElement;
             // On PCs the scrollbar disappears while a drawer is open. Fill its space so the page behind doesn't jump sideways.
             const sbw = on ? window.innerWidth - root.clientWidth : 0;
@@ -2353,12 +2364,13 @@
             root.style.setProperty('--sbw', sbw > 0 ? sbw + 'px' : '0px');
             root.classList.toggle('scroll-locked', on && sbw > 0);
             root.style.overflow = on ? 'hidden' : '';
-            const mainEl = document.querySelector('main');
-            if (mainEl) mainEl.inert = on;
-            if (header) header.inert = on;
-            if (foot) foot.inert = on;
-            if (bar) bar.inert = on;
-            if (floatingWa) floatingWa.inert = on;
+            clearTimeout(_inertTimer);
+            if (inertDelay > 0) {
+                _inertTimer = setTimeout(() => { setPageInert(on); if (afterInert) afterInert(); }, inertDelay);
+            } else {
+                setPageInert(on);
+                if (afterInert) afterInert();
+            }
         }
 
         // Lighter effects: frosted-glass blur is cheap when the browser uses the graphics card, but very slow when it
@@ -2384,6 +2396,9 @@
                     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
                     if (saved && Date.now() - saved.at < 7 * 24 * 60 * 60 * 1000) { root.classList.add('lite-fx'); decided = true; }
                 } catch (e) {}
+                // Firefox draws frosted-glass blur slowly even on fast computers, and its slowdown can't be measured
+                // from the page, so Firefox always gets the lighter look
+                if (!decided && /firefox\//i.test(navigator.userAgent)) { root.classList.add('lite-fx'); decided = true; }
             }
 
             // Asks for a WebGL drawing surface that must run at full speed (browsers refuse when they'd have to draw
@@ -2527,8 +2542,9 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             d.inert = false;
             d.style.transform = '';
             d.style.transition = '';
-            _lastFocus = document.activeElement;
-            lockScroll(true);
+            // Remember what to return focus to (keeps the earlier one if the bag is reopened while it was closing)
+            if (document.activeElement && document.activeElement !== document.body) _lastFocus = document.activeElement;
+            lockScroll(true, 520);
             renderBag();
             liteEffects.watch(700);
             // Load the bot check after the bag has slid in, so it doesn't compete with the animation
@@ -2536,11 +2552,13 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             if (wasClosed) {
                 pushDrawerHistory('bag');
             }
-            setTimeout(() => {
+            // Start the slide two frames later, once the browser has finished preparing the bag, so no frames are skipped
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (d.inert) return;
                 o.classList.remove('opacity-0');
                 d.classList.remove('translate-x-full');
-                d.querySelector('button')?.focus();
-            }, 10);
+                d.querySelector('button')?.focus({ preventScroll: true });
+            }));
         }
 
         function closeBag(fromHistory = false) {
@@ -2551,9 +2569,9 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             o.classList.add('opacity-0');
             d.classList.add('translate-x-full');
             d.inert = true;
-            lockScroll(false);
+            const returnFocus = _lastFocus;
+            lockScroll(false, 450, () => { try { returnFocus?.focus?.({ preventScroll: true }); } catch (e) {} });
             if (!fromHistory) popDrawerHistoryIfNeeded('bag');
-            _lastFocus?.focus?.();
             clearTimeout(_bagHideTimer);
             _bagHideTimer = setTimeout(() => o.classList.add('hidden'), 400);
         }
