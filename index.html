@@ -3170,6 +3170,15 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
         // "Put items back": restores the bag from the last sent order, e.g. to change a quantity
         function restoreSentOrder() {
             if (!sentOrder) return;
+            // The next checkout updates this order (same number) instead of starting a new one
+            try {
+                const lastOrder = JSON.parse(localStorage.getItem('elora_last_order') || 'null');
+                if (lastOrder && lastOrder.number === sentOrder.number) {
+                    lastOrder.editing = true;
+                    lastOrder.at = Date.now();
+                    localStorage.setItem('elora_last_order', JSON.stringify(lastOrder));
+                }
+            } catch (e) {}
             bag.oil = safeQuantity(sentOrder.bag.oil);
             bag.cream = safeQuantity(sentOrder.bag.cream);
             dismissSentOrder();
@@ -3179,6 +3188,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
         }
 
         function startNewOrder() {
+            try { localStorage.removeItem('elora_last_order'); } catch (e) {}
             dismissSentOrder();
             renderBag();
         }
@@ -3519,15 +3529,19 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
             if (ckLbl) ckLbl.textContent = 'Opening WhatsApp…';
             setTimeout(() => { window._eloraSending = false; updateDeliveryDisplay(); }, 4000);
             const sameOrderKey = JSON.stringify([bag.oil, bag.cream, name, phoneClean, city, addr]);
-            let orderNumber = '';
+            // Same order sent again, or an order changed with "Change this order", keeps its number (within 30 minutes)
+            let orderNumber = '', orderUpdated = false;
             try {
                 const lastOrder = JSON.parse(localStorage.getItem('elora_last_order') || 'null');
-                if (lastOrder && lastOrder.key === sameOrderKey && Date.now() - lastOrder.at < 30 * 60 * 1000) orderNumber = lastOrder.number;
+                if (lastOrder && lastOrder.number && Date.now() - lastOrder.at < 30 * 60 * 1000) {
+                    if (lastOrder.key === sameOrderKey) orderNumber = lastOrder.number;
+                    else if (lastOrder.editing) { orderNumber = lastOrder.number; orderUpdated = true; }
+                }
             } catch (e) {}
             if (!orderNumber) orderNumber = makeOrderNumber();
             try { localStorage.setItem('elora_last_order', JSON.stringify({ key: sameOrderKey, number: orderNumber, at: Date.now() })); } catch (e) {}
 
-            const msg = ['Hello, I would like to place an order:', `Order No: ${orderNumber}`];
+            const msg = ['Hello, I would like to place an order.', `Order No: ${orderNumber}${orderUpdated ? ' (updated)' : ''}`];
             let raw = 0;
             const contentIds = [];
             if (bag.oil) {
@@ -3567,7 +3581,7 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
                 const last = JSON.parse(localStorage.getItem('elora_lead') || 'null');
                 alreadyCounted = !!(last && last.key === orderKey && Date.now() - last.at < 30 * 60 * 1000);
             } catch (e) {}
-            if (!alreadyCounted) {
+            if (!alreadyCounted && !orderUpdated) {   // a changed order is the same order, not a new lead
                 trackAdEvent('Lead', {
                     content_ids: contentIds,
                     content_type: 'product',
@@ -3582,7 +3596,7 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
 
             // Keep the order (for the retry link and "Put items back"), then empty the bag
             saveOrderInBackground({
-                number: orderNumber, oil: bag.oil, cream: bag.cream,
+                number: orderNumber, updated: orderUpdated, oil: bag.oil, cream: bag.cream,
                 subtotal: raw, discount: disc, delivery: deliv.fee, total: grandTotal,
                 name, phone: phoneClean, city, address: addr
             });

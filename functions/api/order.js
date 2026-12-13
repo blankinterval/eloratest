@@ -2,8 +2,14 @@
 // WhatsApp message is sent. The website opens WhatsApp straight away and calls this in the
 // background, so a failure here never stops an order.
 //
-// Optional bot check: set the secret TURNSTILE_SECRET in Cloudflare Pages settings.
-// Without it, orders are saved without the check.
+// Bot check: if the secret TURNSTILE_SECRET is set, each order is checked. Orders that fail the
+// check (for example when an ad blocker stops the check from loading) are still saved, marked
+// verified = 0, so no real order is lost. At most 200 unverified orders are saved per day.
+//
+// Totals are checked against the shop settings (functions/api/_settings.js, written by the build).
+// A mismatch is saved with a note rather than refused.
+
+import SHOP from './_settings.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
     status,
@@ -13,6 +19,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max) : '');
 const qty = v => (Number.isInteger(v) && v >= 0 && v <= 99 ? v : null);
 const money = v => (Number.isInteger(v) && v >= 0 && v <= 10000000 ? v : null);
+const MAX_UNVERIFIED_PER_DAY = 200;
 
 function pakistanTime(d) {
     // e.g. "2026-12-13 21:05" in Pakistan time, easier to read in the dashboard than UTC
@@ -38,6 +45,20 @@ async function passesTurnstile(token, secret, ip) {
     }
 }
 
+// Recomputes the order from the shop settings and describes any difference from what the page sent
+function checkTotals(o) {
+    const subtotal = o.oil * SHOP.oilPrice + o.cream * SHOP.creamPrice;
+    const discount = Math.min(o.oil, o.cream) * SHOP.bundleDiscount;
+    const problems = [];
+    if (o.subtotal !== subtotal) problems.push(`subtotal should be ${subtotal}`);
+    if (o.discount !== discount) problems.push(`discount should be ${discount}`);
+    if (o.delivery !== SHOP.deliveryTwinCities && o.delivery !== SHOP.deliveryNationwide) {
+        problems.push(`delivery should be ${SHOP.deliveryTwinCities} or ${SHOP.deliveryNationwide}`);
+    }
+    if (o.total !== o.subtotal - o.discount + o.delivery) problems.push('total does not add up');
+    return problems.length ? 'Totals check: ' + problems.join('; ') : '';
+}
+
 export async function onRequestPost({ request, env }) {
     if (!env.DB) return json({ ok: false, error: 'database-not-connected' }, 503);
     if (Number(request.headers.get('content-length') || 0) > 8000) return json({ ok: false, error: 'too-large' }, 413);
@@ -57,28 +78,39 @@ export async function onRequestPost({ request, env }) {
         && subtotal !== null && discount !== null && delivery !== null && total !== null;
     if (!valid) return json({ ok: false, error: 'invalid-order' }, 400);
 
+    // 1 = passed the bot check, 0 = failed or couldn't run, null = bot check not set up
+    let verified = null;
     if (env.TURNSTILE_SECRET) {
-        const ok = await passesTurnstile(text(b.token, 2048), env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'));
-        if (!ok) return json({ ok: false, error: 'failed-bot-check' }, 403);
+        verified = (await passesTurnstile(text(b.token, 2048), env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'))) ? 1 : 0;
     }
 
+    const note = checkTotals({ oil, cream, subtotal, discount, delivery, total });
     const source = text(typeof b.source === 'string' ? b.source : JSON.stringify(b.source || ''), 600);
     const fbp = text(b.fbp, 200), fbc = text(b.fbc, 300), ttp = text(b.ttp, 200);
     const now = new Date(), iso = now.toISOString(), pk = pakistanTime(now);
 
-    // The same order sent again (same number and phone, e.g. after "Change this order") updates the row instead of adding one
+    // The same order sent again, or changed with "Change this order", keeps its number: update its row
     const existing = await env.DB.prepare('SELECT id FROM orders WHERE number = ? AND phone = ?').bind(number, phone).first();
     if (existing) {
         await env.DB.prepare(
             `UPDATE orders SET updated_at = ?, oil_qty = ?, cream_qty = ?, subtotal = ?, discount = ?, delivery = ?, total = ?,
-             name = ?, city = ?, address = ?, sent_count = sent_count + 1 WHERE id = ?`
-        ).bind(iso, oil, cream, subtotal, discount, delivery, total, name, city, address, existing.id).run();
-    } else {
-        await env.DB.prepare(
-            `INSERT INTO orders (number, created_at, created_pk, status, oil_qty, cream_qty, subtotal, discount, delivery, total,
-             name, phone, city, address, source, fbp, fbc, ttp)
-             VALUES (?, ?, ?, 'checkout', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        ).bind(number, iso, pk, oil, cream, subtotal, discount, delivery, total, name, phone, city, address, source, fbp, fbc, ttp).run();
+             name = ?, city = ?, address = ?, sent_count = sent_count + 1, check_note = ?,
+             verified = MAX(COALESCE(verified, 0), COALESCE(?, 0)) WHERE id = ?`
+        ).bind(iso, oil, cream, subtotal, discount, delivery, total, name, city, address, note, verified, existing.id).run();
+        return json({ ok: true, number, updated: true });
     }
+
+    // Keep the free database quota safe if bots ever get past the page without the check
+    if (verified === 0) {
+        const since = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+        const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM orders WHERE verified = 0 AND created_at > ?').bind(since).first();
+        if (row && row.n >= MAX_UNVERIFIED_PER_DAY) return json({ ok: false, error: 'too-many-unverified' }, 429);
+    }
+
+    await env.DB.prepare(
+        `INSERT INTO orders (number, created_at, created_pk, status, oil_qty, cream_qty, subtotal, discount, delivery, total,
+         name, phone, city, address, source, fbp, fbc, ttp, verified, check_note)
+         VALUES (?, ?, ?, 'checkout', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(number, iso, pk, oil, cream, subtotal, discount, delivery, total, name, phone, city, address, source, fbp, fbc, ttp, verified, note).run();
     return json({ ok: true, number });
 }

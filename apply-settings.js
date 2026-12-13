@@ -1,6 +1,7 @@
 // Copies the shop settings (prices, delivery fees, WhatsApp number) from the <script id="elora-settings">
 // block in index.html into the static text of every page: index.html, the policy pages, 404.html and
-// Google's product data (JSON-LD). Run by build.bat / build.sh. Needs Node.js.
+// Google's product data (JSON-LD). Also writes functions/api/_settings.js, which the order-saving
+// code uses to check totals. Run by build.bat / build.sh. Needs Node.js.
 const fs = require('fs');
 const vm = require('vm');
 
@@ -40,3 +41,17 @@ for (const file of files) {
     if (html !== before) { fs.writeFileSync(file, html); console.log('Updated ' + file); }
     else console.log('No change needed in ' + file);
 }
+
+// Prices and fees for the order-saving code (functions/api/order.js), so it checks totals against the same numbers
+const serverSettings = {
+    oilPrice: S.oilPrice, creamPrice: S.creamPrice, bundleDiscount: S.bundleDiscount,
+    deliveryTwinCities: S.deliveryTwinCities, deliveryNationwide: S.deliveryNationwide
+};
+const settingsFile = 'functions/api/_settings.js';
+const settingsJs = '// Written by apply-settings.js from the SHOP SETTINGS block in index.html. Don\'t edit by hand:\n'
+    + '// change the settings in index.html and run build.bat instead.\n'
+    + 'export default ' + JSON.stringify(serverSettings) + ';\n';
+fs.mkdirSync('functions/api', { recursive: true });
+const oldSettings = fs.existsSync(settingsFile) ? fs.readFileSync(settingsFile, 'utf8') : '';
+if (oldSettings !== settingsJs) { fs.writeFileSync(settingsFile, settingsJs); console.log('Updated ' + settingsFile); }
+else console.log('No change needed in ' + settingsFile);
