@@ -1,0 +1,42 @@
+// Copies the shop settings (prices, delivery fees, WhatsApp number) from the <script id="elora-settings">
+// block in index.html into the static text of every page: index.html, the policy pages, 404.html and
+// Google's product data (JSON-LD). Run by build.bat / build.sh. Needs Node.js.
+const fs = require('fs');
+const vm = require('vm');
+
+const index = fs.readFileSync('index.html', 'utf8');
+const block = index.match(/<script id="elora-settings">([\s\S]*?)<\/script>/);
+if (!block) { console.error('Could not find <script id="elora-settings"> in index.html. Nothing changed.'); process.exit(1); }
+
+const sandbox = { window: {} };
+try { vm.runInNewContext(block[1], sandbox); }
+catch (e) { console.error('The shop settings have a typo and could not be read: ' + e.message + '\nNothing changed.'); process.exit(1); }
+const S = sandbox.window.ELORA_SETTINGS, value = sandbox.window.eloraValue;
+
+for (const k of ['oilPrice', 'creamPrice', 'bundleDiscount', 'deliveryTwinCities', 'deliveryNationwide']) {
+    if (!Number.isFinite(S[k]) || S[k] < 0) { console.error('Setting "' + k + '" must be a number. Nothing changed.'); process.exit(1); }
+}
+const wa = String(S.whatsapp).replace(/\D/g, '');
+if (wa.length < 10) { console.error('Setting "whatsapp" must be the full number with country code, e.g. 923332952456. Nothing changed.'); process.exit(1); }
+
+const files = ['index.html', 'privacy.html', 'terms.html', 'returns.html', '404.html'].filter(f => fs.existsSync(f));
+for (const file of files) {
+    let html = fs.readFileSync(file, 'utf8');
+    const before = html;
+
+    // <tag data-elora="price:oil" ...>Rs. 1,850</tag>  ->  new text
+    html = html.replace(/(<(\w+)\b[^>]*\sdata-elora="([^"]+)"[^>]*>)([^<]*)(<\/\2>)/g,
+        (m, open, tag, key, text, close) => open + value(key) + close);
+
+    // Every WhatsApp link
+    html = html.replace(/https:\/\/wa\.me\/\d+/g, 'https://wa.me/' + wa);
+
+    // Google product data
+    const ld = { 'elora-hair-oil-200ml': 'oil', 'elora-brightening-cream-20g': 'cream', 'elora-complete-set': 'bundle' };
+    for (const [sku, key] of Object.entries(ld)) {
+        html = html.replace(new RegExp('("sku": "' + sku + '"[\\s\\S]*?"price": ")[^"]*(")'), (m, a, b) => a + value('value:' + key) + b);
+    }
+
+    if (html !== before) { fs.writeFileSync(file, html); console.log('Updated ' + file); }
+    else console.log('No change needed in ' + file);
+}
