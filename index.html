@@ -3527,7 +3527,7 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
             if (!orderNumber) orderNumber = makeOrderNumber();
             try { localStorage.setItem('elora_last_order', JSON.stringify({ key: sameOrderKey, number: orderNumber, at: Date.now() })); } catch (e) {}
 
-            const msg = ['Hello Elora Beauty by Rabi, I would like to place an order:', `Order No: ${orderNumber}`];
+            const msg = ['Hello, I would like to place an order:', `Order No: ${orderNumber}`];
             let raw = 0;
             const contentIds = [];
             if (bag.oil) {
