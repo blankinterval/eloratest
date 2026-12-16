@@ -115,6 +115,18 @@
         @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/montserrat.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
         @font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("fonts/playfair-display.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
         @font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("fonts/playfair-display-italic.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+        /* Delivery fields: 16px text so iPhone Safari doesn't zoom in on tap (it zooms any field under 16px and never zooms back out) */
+        .bag-input { font-size: 16px; line-height: 1.25rem; }
+        /* Price breakdown in the Total card (opened with the arrow beside the price) */
+        #bag-breakdown-btn .bd-chev { transition: transform .2s ease; }
+        #bag-breakdown-btn[aria-expanded="true"] .bd-chev { transform: rotate(180deg); }
+        #bag-breakdown-btn:focus-visible { outline: none; }
+        #bag-breakdown-btn:focus-visible .bd-ring { box-shadow: 0 0 0 2px #c8a45d; }
+        .bd-line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 1.35; padding: 3px 0; color: rgba(22,19,17,.8); }
+        .bd-line span:last-child { font-weight: 600; white-space: nowrap; }
+        .bd-line.bd-save { color: #0f7a3f; }
+        /* Small phones: a slightly smaller total so the note, price and arrow share one row */
+        @media (max-width: 379px) { #bag-total { font-size: 26px !important; } #bag-total-row { padding-left: 16px !important; padding-right: 16px !important; } }
         /* Great Vibes (script accent, below the fold only) is added after page load, see "late-font" script */
 
         /* Inline SVG icons (Font Awesome Free 6.5.1 shapes, CC BY 4.0, fontawesome.com). Sized like the icon font: 1em tall, sits on the text baseline */
@@ -1103,10 +1115,10 @@
                                 Clear saved
                             </button>
                         </div>
-                        <input id="f-name" oninput="clearFieldError(this)" type="text" autocomplete="name" enterkeyhint="next" placeholder="Full name" aria-label="Full name" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 text-sm transition-shadow">
-                        <input id="f-phone" oninput="clearFieldError(this)" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="Mobile (e.g. 0333 1234567)" aria-label="Phone number" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 text-sm transition-shadow">
-                        <input id="f-city" oninput="clearFieldError(this); updateDeliveryDisplay()" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="City (e.g. Islamabad, Lahore, Karachi)" aria-label="City" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 text-sm transition-shadow">
-                        <textarea id="f-addr" oninput="clearFieldError(this)" rows="2" autocomplete="street-address" enterkeyhint="done" placeholder="Full delivery address" aria-label="Delivery address" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 text-sm transition-shadow"></textarea>
+                        <input id="f-name" oninput="clearFieldError(this)" type="text" autocomplete="name" enterkeyhint="next" placeholder="Full name" aria-label="Full name" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                        <input id="f-phone" oninput="clearFieldError(this)" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="Mobile (e.g. 0333 1234567)" aria-label="Phone number" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                        <input id="f-city" oninput="clearFieldError(this); updateDeliveryDisplay()" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="City (e.g. Islamabad, Lahore, Karachi)" aria-label="City" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                        <textarea id="f-addr" oninput="clearFieldError(this)" rows="2" autocomplete="street-address" enterkeyhint="done" placeholder="Full delivery address" aria-label="Delivery address" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow"></textarea>
                         <p id="bag-saved" class="hidden text-xs font-semibold" style="color:#0f7a3f"></p>
                         <p id="f-err" role="alert" class="hidden text-xs text-red-700 font-medium"></p>
                         <p class="text-xs text-espresso/70">No payment now. Checkout saves your order with us and opens WhatsApp, where we confirm it. You pay cash on delivery.</p>
@@ -1118,14 +1130,25 @@
         <!-- Compact Pinned Checkout Footer (With "Need Help?" + "Checkout" Buttons) -->
         <div class="px-5 pt-3.5 sm:px-8 sm:pt-4 bg-cream line-t space-y-2.5 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
             <!-- Total card: the bag's summary, set apart from the rows above -->
-            <div id="bag-total-row" class="flex justify-between items-center gap-3 bg-travertine border border-espresso/10 rounded-2xl" style="padding:14px 18px">
-                <div class="min-w-0">
-                    <span id="bag-total-label" class="block text-xs uppercase tracking-[0.22em] font-bold">Total</span>
-                    <span id="bag-total-note" class="hidden block text-xs font-semibold whitespace-nowrap" style="margin-top:6px"></span>
-                </div>
-                <div class="flex flex-col items-end shrink-0">
-                    <span id="bag-original-total" class="hidden font-playfair text-sm text-espresso/40 line-through whitespace-nowrap">Rs. 2,950</span>
-                    <span id="bag-total" class="font-playfair font-bold whitespace-nowrap" style="font-size:30px;line-height:1.1">Rs. 0</span>
+            <div id="bag-total-row" class="bg-travertine border border-espresso/10 rounded-2xl" style="padding:14px 18px">
+                <!-- Price breakdown: products, bundle saving, delivery. Hidden until the arrow is tapped -->
+                <div id="bag-breakdown" class="hidden" style="padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(22,19,17,.12)"></div>
+                <div class="flex justify-between items-center gap-3">
+                    <div class="min-w-0">
+                        <span id="bag-total-label" class="block text-xs uppercase tracking-[0.22em] font-bold">Total</span>
+                        <span id="bag-total-note" class="hidden block text-xs font-semibold" style="margin-top:6px"></span>
+                    </div>
+                    <div class="flex items-center shrink-0" style="gap:4px">
+                        <div class="flex flex-col items-end">
+                            <span id="bag-original-total" class="hidden font-playfair text-sm text-espresso/40 line-through whitespace-nowrap">Rs. 2,950</span>
+                            <span id="bag-total" class="font-playfair font-bold whitespace-nowrap" style="font-size:30px;line-height:1.1">Rs. 0</span>
+                        </div>
+                        <button id="bag-breakdown-btn" type="button" onclick="toggleBagBreakdown()" aria-expanded="false" aria-controls="bag-breakdown" aria-label="Show price breakdown" class="hidden items-center justify-center shrink-0" style="width:40px;height:44px;margin:-8px -10px -8px 0;background:none">
+                            <span class="bd-ring flex items-center justify-center rounded-full border border-espresso/20 bg-cream" style="width:28px;height:28px">
+                                <svg class="bd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="#161311" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </div>
             <button id="confirm-btn" type="button" onclick="dispatchWhatsApp()" class="w-full py-4 bg-soot text-cream border border-gold/75 hover:bg-gold hover:text-espresso rounded-full text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] font-bold transition-all duration-300 flex items-center justify-center gap-3 shadow-xl whitespace-nowrap">
@@ -1135,7 +1158,8 @@
 <button type="button" onclick="askBagQuestion()" class="w-full py-2.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-espresso/70 hover:text-gold transition-colors flex items-center justify-center gap-2">
     <i class="ic-w text-sm" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-comment-dots"/></svg></i>
     <span>Questions? <span class="underline underline-offset-4">Chat with us</span></span>
-</button> 
+</button>
+<p id="bag-terms" class="text-center text-espresso/70" style="font-size:11px;line-height:1.4;margin-top:-4px">By checking out you agree to our <a href="terms.html" target="_blank" rel="noopener" class="underline">Terms</a> and <a href="returns.html" target="_blank" rel="noopener" class="underline">Returns</a>.</p> 
        </div>
     </aside>
     <!-- CUSTOMER REVIEW PHOTO LIGHTBOX MODAL (Uncropped 9:16 View) -->
@@ -3357,7 +3381,11 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     const ckLabel = document.getElementById('confirm-btn-label');
 
     if (!totalEl) return;
+    const bdBox = document.getElementById('bag-breakdown');
+    const bdBtn = document.getElementById('bag-breakdown-btn');
     if (count === 0) {
+        bdBtn?.classList.add('hidden'); bdBtn?.classList.remove('flex');
+        bdBox?.classList.add('hidden'); bdBtn?.setAttribute('aria-expanded', 'false');
         feeSummary?.classList.add('hidden');
         if (totalLabelEl) totalLabelEl.textContent = 'Total';
         totalEl.textContent = 'Rs. 0';
@@ -3380,16 +3408,38 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     if (bundlePairs > 0 && origTotalEl) {
         origTotalEl.textContent = `Rs. ${(rawSubtotal + deliv.fee).toLocaleString('en-US')}`;
     }
+    // Price breakdown inside the Total card
+    if (bdBox) {
+        const rs = n => `Rs. ${n.toLocaleString('en-US')}`;
+        const row = (label, value, cls = '') => `<div class="bd-line ${cls}"><span>${label}</span><span>${value}</span></div>`;
+        let html = '';
+        if (bag.oil > 0) html += row(`Herbal Hair Oil × ${bag.oil}`, rs(bag.oil * products.oil.price));
+        if (bag.cream > 0) html += row(`Brightening Cream × ${bag.cream}`, rs(bag.cream * products.cream.price));
+        if (bundlePairs > 0) html += row('Bundle saving', `− ${rs(totalDiscount)}`, 'bd-save');
+        html += row(`Delivery · ${deliv.isTwin ? 'Islamabad / Rawalpindi' : 'Nationwide'}`, rs(deliv.fee));
+        bdBox.innerHTML = html;
+    }
+    bdBtn?.classList.remove('hidden'); bdBtn?.classList.add('flex');
     // Live total on the Checkout button (kept as "Opening WhatsApp…" while a send is in progress)
     // The saving when the bundle applies, otherwise what the total includes
     if (noteEl) {
-        noteEl.textContent = bundlePairs > 0 ? `You save Rs. ${totalDiscount.toLocaleString('en-US')}` : `Incl. Rs. ${deliv.fee.toLocaleString('en-US')} delivery`;
+        noteEl.textContent = bundlePairs > 0 ? `You save Rs.\u00a0${totalDiscount.toLocaleString('en-US')}` : `Incl. Rs.\u00a0${deliv.fee.toLocaleString('en-US')} delivery`;
         noteEl.style.color = bundlePairs > 0 ? '#0f7a3f' : 'rgba(22,19,17,.6)';
         noteEl.classList.remove('hidden');
     }
     // The total card carries the amount, so the button just says Checkout
     if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Checkout';
 }
+        // Opens or closes the price breakdown in the Total card
+        function toggleBagBreakdown() {
+            const btn = document.getElementById('bag-breakdown-btn');
+            const box = document.getElementById('bag-breakdown');
+            if (!btn || !box) return;
+            const open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(open));
+            btn.setAttribute('aria-label', open ? 'Hide price breakdown' : 'Show price breakdown');
+            box.classList.toggle('hidden', !open);
+        }
         function updateBagCount(animate = false) {
             const { count, bundlePairs, totalDiscount, finalTotal } = getBagTotals();
             document.getElementById('bag-count').textContent = `(${count})`;
@@ -3431,6 +3481,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             const showingSentPanel = count === 0 && !!sentOrder;
             document.getElementById('bag-total-row')?.classList.toggle('hidden', showingSentPanel);
             confirmBtn.classList.toggle('hidden', showingSentPanel);
+            // The terms note belongs to the Checkout button, so it goes when the button does
+            document.getElementById('bag-terms')?.classList.toggle('hidden', showingSentPanel);
 
             if (count === 0 && sentOrder) {
                 container.innerHTML = `
