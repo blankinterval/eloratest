@@ -1094,7 +1094,7 @@
     </div>
     <div class="flex justify-between items-baseline gap-3 text-espresso/60">
         <span class="shrink-0">Delivery</span>
-        <span id="bag-delivery-rate" class="font-semibold text-espresso text-right min-w-0">Rs. 250 (Nationwide COD)</span>
+        <span id="bag-delivery-rate" class="font-semibold text-espresso text-right min-w-0">Rs. 250 · Nationwide</span>
     </div>
 </div>                    <div class="space-y-2.5 pt-1">
                         <div class="flex items-center justify-between">
@@ -1117,15 +1117,15 @@
 
         <!-- Compact Pinned Checkout Footer (With "Need Help?" + "Checkout" Buttons) -->
         <div class="px-5 pt-3.5 sm:px-8 sm:pt-4 bg-cream line-t space-y-2.5 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
-           <div id="bag-fee-summary" class="hidden flex justify-between items-baseline gap-3 text-[11px] uppercase tracking-[0.15em] text-espresso/65">
-    <span id="bag-fee-label">Delivery (COD)</span>
-    <span id="bag-fee-value" class="font-semibold text-espresso text-right">Rs. 250 (Nationwide COD)</span>
-</div>
-            <div id="bag-total-row" class="flex justify-between items-baseline">
-                <span id="bag-total-label" class="text-xs uppercase tracking-[0.22em] font-bold">Total Amount</span>
-                <div class="flex items-baseline gap-2">
-                    <span id="bag-original-total" class="hidden font-playfair text-sm sm:text-base text-espresso/40 line-through">Rs. 2,950</span>
-                    <span id="bag-total" class="font-playfair text-2xl sm:text-3xl font-bold">Rs. 0</span>
+            <!-- Total card: the bag's summary, set apart from the rows above -->
+            <div id="bag-total-row" class="flex justify-between items-center gap-3 bg-travertine border border-espresso/10 rounded-2xl" style="padding:14px 18px">
+                <div class="min-w-0">
+                    <span id="bag-total-label" class="block text-xs uppercase tracking-[0.22em] font-bold">Total</span>
+                    <span id="bag-total-note" class="hidden block text-xs font-semibold whitespace-nowrap" style="margin-top:6px"></span>
+                </div>
+                <div class="flex flex-col items-end shrink-0">
+                    <span id="bag-original-total" class="hidden font-playfair text-sm text-espresso/40 line-through whitespace-nowrap">Rs. 2,950</span>
+                    <span id="bag-total" class="font-playfair font-bold whitespace-nowrap" style="font-size:30px;line-height:1.1">Rs. 0</span>
                 </div>
             </div>
             <button id="confirm-btn" type="button" onclick="dispatchWhatsApp()" class="w-full py-4 bg-soot text-cream border border-gold/75 hover:bg-gold hover:text-espresso rounded-full text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] font-bold transition-all duration-300 flex items-center justify-center gap-3 shadow-xl whitespace-nowrap">
@@ -3346,7 +3346,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
 
        // Always includes nationwide delivery in the Total (drops to the Islamabad/Rawalpindi fee when that city is entered)
         function updateDeliveryDisplay() {
-    const { count, rawSubtotal, bundlePairs, finalTotal } = getBagTotals();
+    const { count, rawSubtotal, bundlePairs, totalDiscount, finalTotal } = getBagTotals();
+    const noteEl = document.getElementById('bag-total-note');
     const feeSummary = document.getElementById('bag-fee-summary');
     const feeValueEl = document.getElementById('bag-fee-value');
     const rateRowEl = document.getElementById('bag-delivery-rate');
@@ -3358,8 +3359,9 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     if (!totalEl) return;
     if (count === 0) {
         feeSummary?.classList.add('hidden');
-        if (totalLabelEl) totalLabelEl.textContent = 'Total Amount';
+        if (totalLabelEl) totalLabelEl.textContent = 'Total';
         totalEl.textContent = 'Rs. 0';
+        noteEl?.classList.add('hidden');
         if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Checkout';
         return;
     }
@@ -3370,15 +3372,23 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     const grand = finalTotal + deliv.fee;
 
     if (feeValueEl) feeValueEl.textContent = deliv.label;
-    if (rateRowEl) rateRowEl.textContent = deliv.label;
+    // Short form beside the shipping time, which already says cash on delivery
+    if (rateRowEl) rateRowEl.textContent = `Rs. ${deliv.fee.toLocaleString('en-US')} · ${deliv.isTwin ? 'Islamabad / Rawalpindi' : 'Nationwide'}`;
 
-    if (totalLabelEl) totalLabelEl.textContent = 'Total COD Payable';
+    if (totalLabelEl) totalLabelEl.textContent = 'Total';
     totalEl.textContent = `Rs. ${grand.toLocaleString('en-US')}`;
     if (bundlePairs > 0 && origTotalEl) {
         origTotalEl.textContent = `Rs. ${(rawSubtotal + deliv.fee).toLocaleString('en-US')}`;
     }
     // Live total on the Checkout button (kept as "Opening WhatsApp…" while a send is in progress)
-    if (ckLabel && !window._eloraSending) ckLabel.textContent = `Checkout · Rs. ${grand.toLocaleString('en-US')}`;
+    // The saving when the bundle applies, otherwise what the total includes
+    if (noteEl) {
+        noteEl.textContent = bundlePairs > 0 ? `You save Rs. ${totalDiscount.toLocaleString('en-US')}` : `Incl. Rs. ${deliv.fee.toLocaleString('en-US')} delivery`;
+        noteEl.style.color = bundlePairs > 0 ? '#0f7a3f' : 'rgba(22,19,17,.6)';
+        noteEl.classList.remove('hidden');
+    }
+    // The total card carries the amount, so the button just says Checkout
+    if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Checkout';
 }
         function updateBagCount(animate = false) {
             const { count, bundlePairs, totalDiscount, finalTotal } = getBagTotals();
@@ -3499,8 +3509,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
 
             if (bundlePairs > 0) {
                 origTotalEl.classList.remove('hidden');
-                savedEl.textContent = `Bundle applied: you save Rs. ${totalDiscount.toLocaleString('en-US')}`;
-                savedEl.classList.remove('hidden');
+                // The saving now shows in the total card
+                savedEl.classList.add('hidden');
             } else {
                 origTotalEl.classList.add('hidden');
                 savedEl.classList.add('hidden');
