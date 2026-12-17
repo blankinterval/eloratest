@@ -3457,6 +3457,11 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             btn.setAttribute('aria-label', open ? 'Hide price breakdown' : 'Show price breakdown');
             box.classList.toggle('hidden', !open);
         }
+        // Close the breakdown when a delivery field is tapped, so the form (and the phone keyboard) get the room back
+        ['f-name', 'f-phone', 'f-city', 'f-addr'].forEach(id => document.getElementById(id)?.addEventListener('focus', () => {
+            const btn = document.getElementById('bag-breakdown-btn');
+            if (btn && btn.getAttribute('aria-expanded') === 'true') toggleBagBreakdown();
+        }));
         function updateBagCount(animate = false) {
             const { count, bundlePairs, totalDiscount, finalTotal } = getBagTotals();
             document.getElementById('bag-count').textContent = `(${count})`;
