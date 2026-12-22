@@ -1,0 +1,194 @@
+<!-- index.html lines 1080-1164 -->
+    <aside id="bag-drawer" role="dialog" aria-modal="true" aria-label="Your Ritual Bag" inert class="fixed top-0 right-0 w-full max-w-md bg-travertine text-espresso z-50 transform translate-x-full transition-transform duration-500 ease-out flex flex-col justify-between line-l shadow-2xl">
+        
+        <!-- Pinned Top Header -->
+        <div class="px-5 py-4 sm:px-8 sm:py-6 line-b flex justify-between items-center bg-cream shrink-0">
+            <div>
+                <span class="text-[11px] uppercase tracking-[0.28em] text-gold font-bold block mb-0.5">Order Summary</span>
+                <h3 class="font-playfair text-xl sm:text-2xl">Your Ritual Bag</h3>
+            </div>
+            <button onclick="closeBag()" aria-label="Close Ritual Bag" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-espresso/15 flex items-center justify-center hover:bg-soot hover:text-cream transition-colors">
+                <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 384 512" width="0.75em" height="1em" focusable="false"><use href="#ic-xmark"/></svg></i>
+            </button>
+        </div>
+
+        <!-- Unified Scrollable Body (Items + Delivery Details Form scroll together cleanly) -->
+        <div id="bag-scroll-body" class="overflow-y-auto grow flex flex-col justify-between">
+            <div id="bag-items" class="p-5 sm:p-8 space-y-5 sm:space-y-6">
+                <!-- Populated via JS -->
+            </div>
+
+            <div>
+                <!-- Delivery Details Section (Hidden when bag is empty; scrolls naturally above mobile keyboard) -->
+                <div id="bag-form-section" class="p-5 sm:px-8 sm:py-6 bg-cream/60 line-t space-y-3">
+                    <div class="space-y-2 pb-3 line-b text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em]">
+    <div class="flex justify-between items-baseline gap-3 text-espresso/60">
+        <span class="shrink-0">Shipping</span>
+        <span class="font-semibold text-espresso text-right min-w-0">Cash on Delivery · 2–5 Days</span>
+    </div>
+    <div class="flex justify-between items-baseline gap-3 text-espresso/60">
+        <span class="shrink-0">Delivery</span>
+        <span id="bag-delivery-rate" class="font-semibold text-espresso text-right min-w-0">Rs. 250 · Nationwide</span>
+    </div>
+</div>                    <div class="space-y-2.5 pt-1">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] uppercase tracking-[0.16em] font-bold text-espresso/70">Delivery details</p>
+                            <button type="button" id="clear-cust-btn" onclick="clearSavedCustomer()" class="hidden text-[10px] uppercase tracking-[0.14em] text-espresso/50 hover:text-espresso underline font-semibold">
+                                Clear saved
+                            </button>
+                        </div>
+                        <input id="f-name" oninput="clearFieldError(this)" type="text" autocomplete="name" enterkeyhint="next" placeholder="Full name" aria-label="Full name" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                        <input id="f-phone" oninput="clearFieldError(this)" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="Mobile (e.g. 0333 1234567)" aria-label="Phone number" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                        <input id="f-city" oninput="clearFieldError(this); updateDeliveryDisplay()" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="City (e.g. Islamabad, Lahore, Karachi)" aria-label="City" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                        <textarea id="f-addr" oninput="clearFieldError(this)" rows="2" autocomplete="street-address" enterkeyhint="done" placeholder="Full delivery address" aria-label="Delivery address" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow"></textarea>
+                        <p id="bag-saved" class="hidden text-xs font-semibold" style="color:#0f7a3f"></p>
+                        <p id="f-err" role="alert" class="hidden text-xs text-red-700 font-medium"></p>
+                        <p class="text-xs text-espresso/70">No payment now. Checkout saves your order with us and opens WhatsApp, where we confirm it. You pay cash on delivery.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compact Pinned Checkout Footer (With "Need Help?" + "Checkout" Buttons) -->
+        <div class="px-5 pt-3.5 sm:px-8 sm:pt-4 bg-cream line-t space-y-2.5 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
+            <!-- Total card: the bag's summary, set apart from the rows above -->
+            <div id="bag-total-row" class="bg-travertine border border-espresso/10 rounded-2xl" style="padding:14px 18px">
+                <!-- Price breakdown: products, bundle saving, delivery. Hidden until the arrow is tapped -->
+                <div id="bag-breakdown" class="hidden" style="padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(22,19,17,.12)"></div>
+                <div class="flex justify-between items-center gap-3">
+                    <div class="min-w-0">
+                        <span id="bag-total-label" class="block text-xs uppercase tracking-[0.22em] font-bold">Total</span>
+                        <span id="bag-total-note" class="hidden block text-xs font-semibold" style="margin-top:6px"></span>
+                    </div>
+                    <div class="flex items-center shrink-0" style="gap:4px">
+                        <div class="flex flex-col items-end">
+                            <span id="bag-original-total" class="hidden font-playfair text-sm text-espresso/40 line-through whitespace-nowrap">Rs. 2,950</span>
+                            <span id="bag-total" class="font-playfair font-bold whitespace-nowrap" style="font-size:30px;line-height:1.1">Rs. 0</span>
+                        </div>
+                        <button id="bag-breakdown-btn" type="button" onclick="toggleBagBreakdown()" aria-expanded="false" aria-controls="bag-breakdown" aria-label="Show price breakdown" class="hidden items-center justify-center shrink-0" style="width:40px;height:44px;margin:-8px -10px -8px 0;background:none">
+                            <span class="bd-ring flex items-center justify-center rounded-full border border-espresso/20 bg-cream" style="width:28px;height:28px">
+                                <svg class="bd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="#161311" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button id="confirm-btn" type="button" onclick="dispatchWhatsApp()" class="w-full py-4 bg-soot text-cream border border-gold/75 hover:bg-gold hover:text-espresso rounded-full text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] font-bold transition-all duration-300 flex items-center justify-center gap-3 shadow-xl whitespace-nowrap">
+    <i class="ic-w text-lg text-[#25D366]" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-whatsapp"/></svg></i>
+    <span id="confirm-btn-label">Checkout</span>
+</button>
+<button type="button" onclick="askBagQuestion()" class="w-full py-2.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-espresso/70 hover:text-gold transition-colors flex items-center justify-center gap-2">
+    <i class="ic-w text-sm" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-comment-dots"/></svg></i>
+    <span>Questions? <span class="underline underline-offset-4">Chat with us</span></span>
+</button>
+<p id="bag-terms" class="text-center text-espresso/70" style="font-size:11px;line-height:1.4;margin-top:-4px">By checking out you agree to our <a href="terms.html" target="_blank" rel="noopener" class="underline">Terms</a> and <a href="returns.html" target="_blank" rel="noopener" class="underline">Returns</a>.</p> 
+       </div>
+    </aside>
+
+<!-- index.html lines 3489-3594 -->
+        function renderBag() {
+            const container = document.getElementById('bag-items');
+            const origTotalEl = document.getElementById('bag-original-total');
+            const formSection = document.getElementById('bag-form-section');
+            const confirmBtn = document.getElementById('confirm-btn');
+            const savedEl = document.getElementById('bag-saved');
+
+            const { count, bundlePairs, totalDiscount } = getBagTotals();
+            confirmBtn.disabled = !count;
+            confirmBtn.classList.toggle('opacity-40', !count);
+            confirmBtn.classList.toggle('cursor-not-allowed', !count);
+            formSection?.classList.toggle('hidden', count === 0);
+
+            // While the "order message is ready" panel shows, its own total and buttons replace the footer's
+            const showingSentPanel = count === 0 && !!sentOrder;
+            document.getElementById('bag-total-row')?.classList.toggle('hidden', showingSentPanel);
+            confirmBtn.classList.toggle('hidden', showingSentPanel);
+            // The terms note belongs to the Checkout button, so it goes when the button does
+            document.getElementById('bag-terms')?.classList.toggle('hidden', showingSentPanel);
+
+            if (count === 0 && sentOrder) {
+                container.innerHTML = `
+                    <div id="bag-confirmed" role="status" class="py-12 text-center">
+                        <p class="font-playfair text-2xl text-espresso mb-2">Your order message is ready</p>
+                        <p class="text-xs text-espresso/70 max-w-xs mx-auto mb-1">Send it in WhatsApp to finish your cash on delivery order. We'll reply there to confirm it.</p>
+                        ${sentOrder.number ? `<p class="text-xs text-espresso/60 max-w-xs mx-auto mb-1">Order number: <strong class="text-espresso">${sentOrder.number}</strong></p>` : ''}
+                        <p class="text-xs text-espresso/60 max-w-xs mx-auto mb-5">Total COD payable: <strong class="text-espresso">Rs. ${fmt(sentOrder.total)}</strong></p>
+                        <div class="flex flex-col gap-2.5 max-w-xs mx-auto">
+                            <a id="wa-retry" href="${sentOrder.url}" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 bg-soot text-cream border border-gold/75 rounded-full text-[11px] uppercase tracking-[0.2em] font-bold hover:bg-gold hover:text-espresso transition-colors no-underline">
+                                Reopen WhatsApp
+                            </a>
+                            <button type="button" onclick="restoreSentOrder()" class="px-6 py-3 border border-espresso/25 text-espresso rounded-full text-[10px] uppercase tracking-[0.18em] font-bold hover:border-gold transition-colors">
+                                Change this order
+                            </button>
+                            <button type="button" onclick="startNewOrder()" class="py-2 text-[10px] uppercase tracking-[0.16em] font-semibold text-espresso/60 underline underline-offset-4 hover:text-espresso">
+                                Start a new order
+                            </button>
+                        </div>
+                    </div>
+                `;
+                origTotalEl.classList.add('hidden');
+                savedEl.classList.add('hidden');
+                updateDeliveryDisplay();
+                return;
+            }
+
+            if (count === 0) {
+                container.innerHTML = `
+                    <div class="py-16 text-center">
+                        <p class="font-playfair text-2xl text-espresso mb-2">Your Ritual Bag is Empty</p>
+                        <p class="text-xs text-espresso/60 max-w-xs mx-auto mb-6">Select our signature Herbal Hair Oil or get the complete bundle below.</p>
+                        <div class="flex flex-col gap-2.5 max-w-xs mx-auto">
+                            <button onclick="addToBag('oil')" class="px-6 py-3.5 bg-soot text-cream border border-gold/75 rounded-full text-[11px] uppercase tracking-[0.2em] font-bold hover:bg-gold hover:text-espresso transition-colors">
+                                + Add Herbal Hair Oil (Rs. ${fmt(products.oil.price)})
+                            </button>
+                            <button onclick="addDuoBundle()" class="px-6 py-3 border border-espresso/25 text-espresso rounded-full text-[10px] uppercase tracking-[0.18em] font-bold hover:border-gold transition-colors">
+                                + Add Complete Set (Rs. ${fmt(products.oil.price + products.cream.price - BUNDLE_DISCOUNT_PER_PAIR)} · Save Rs. ${fmt(BUNDLE_DISCOUNT_PER_PAIR)})
+                            </button>
+                        </div>
+                    </div>
+                `;
+                origTotalEl.classList.add('hidden');
+                savedEl.classList.add('hidden');
+                updateDeliveryDisplay();
+                return;
+            }
+
+            let html = '';
+
+            ['oil', 'cream'].forEach(k => {
+                if (bag[k] > 0) {
+                    const p = products[k];
+                    const sub = p.price * bag[k];
+                    html += `
+                        <div class="flex gap-4 pb-6 line-b items-center">
+                            <img loading="lazy" decoding="async" src="${p.img}" width="80" height="96" alt="${p.name}" class="w-20 h-24 object-cover rounded-xl bg-sand shrink-0">
+                            <div class="grow">
+                                <h4 class="font-playfair text-lg text-espresso">${p.name}</h4>
+                                <span class="text-[11px] uppercase tracking-[0.16em] text-espresso/50 block mb-3">${p.meta}</span>
+                                <div class="flex items-center justify-between">
+                                    <div class="inline-flex items-center border border-espresso/20 rounded-full px-2.5 py-1 gap-3">
+                                        <button onclick="adjustQty('${k}', -1)" aria-label="Decrease quantity" class="w-8 h-8 text-base hover:text-gold font-bold">-</button>
+                                        <span class="text-xs font-bold">${bag[k]}</span>
+                                        <button onclick="adjustQty('${k}', 1)" aria-label="Increase quantity" class="w-8 h-8 text-base hover:text-gold font-bold">+</button>
+                                    </div>
+                                    <span class="font-playfair font-bold text-lg">Rs. ${sub.toLocaleString('en-US')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = html;
+
+            if (bundlePairs > 0) {
+                origTotalEl.classList.remove('hidden');
+                // The saving now shows in the total card
+                savedEl.classList.add('hidden');
+            } else {
+                origTotalEl.classList.add('hidden');
+                savedEl.classList.add('hidden');
+            }
+
+            updateDeliveryDisplay();
+        }
