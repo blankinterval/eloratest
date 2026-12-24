@@ -1160,6 +1160,7 @@
         @media (max-width: 359px) {
             main .tracking-\[0\.28em\] { letter-spacing: 0.08em; }
             [data-swipe-tabs] [role="tab"] { font-size: 11px; }
+            [data-swipe-tabs] [role="tabpanel"] > .grid > div { gap: 4px; padding-left: 6px; padding-right: 6px; white-space: normal; }
             main [onclick^="addDuoBundle"].bg-soot { padding-left: 10px; padding-right: 10px; }
             #mobile-buybar #buybar-summary { font-size: 11px; }
             #infusion .read span { font-size: 12px; letter-spacing: 0.02em; }
@@ -1169,6 +1170,16 @@
             #ing-type .type-long { display: block; }                      /* no room beside "Full table", so it takes two lines */
             main .review-card .tracking-\[0\.16em\] { font-size: 12px; letter-spacing: 0.02em; }
             main .cta-row > * { font-size: 12px; letter-spacing: 0.01em; }
+        }
+    </style>
+    <style id="tabs-no-box">
+        /* Phones: the product tabs (Overview, Key Actives, How to Use) sit on the page without a box around them.
+           To bring the box back, delete this whole style block. */
+        @media (max-width: 639px), (max-width: 1023px) and (max-height: 480px) {   /* phones upright, phones sideways */
+            [data-swipe-tabs] { background: none; border: 0; border-radius: 0; overflow: visible; }
+            [data-swipe-tabs] [role="tablist"] { background: none; padding-left: 0; padding-right: 0; }
+            [data-swipe-tabs] > div:last-child { padding-left: 0; padding-right: 0; justify-content: flex-start; }   /* text lines up with the title */
+            [data-swipe-tabs] .bg-travertine { background-color: #faf7f2; }        /* the lighter cream, so the labels still show */
         }
     </style>
 </head>
