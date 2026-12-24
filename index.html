@@ -117,16 +117,70 @@
         @font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("fonts/playfair-display-italic.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
         /* Delivery fields: 16px text so iPhone Safari doesn't zoom in on tap (it zooms any field under 16px and never zooms back out) */
         .bag-input { font-size: 16px; line-height: 1.25rem; }
-        /* Price breakdown in the Total card (opened with the arrow beside the price) */
-        #bag-breakdown-btn .bd-chev { transition: transform .2s ease; }
-        #bag-breakdown-btn[aria-expanded="true"] .bd-chev { transform: rotate(180deg); }
-        #bag-breakdown-btn:focus-visible { outline: none; }
-        #bag-breakdown-btn:focus-visible .bd-ring { box-shadow: 0 0 0 2px #c8a45d; }
+        /* Price breakdown in the Total card (opened with "See breakdown") */
         .bd-line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 1.35; padding: 3px 0; color: rgba(22,19,17,.8); }
         .bd-line span:last-child { font-weight: 600; white-space: nowrap; }
         .bd-line.bd-save { color: #0f7a3f; }
-        /* Small phones: a slightly smaller total so the note, price and arrow share one row */
-        @media (max-width: 399px) { #bag-total { font-size: 26px !important; } #bag-total-row { padding-left: 16px !important; padding-right: 16px !important; } }
+        /* Your Ritual Bag: a problem shows under its own field; the pinned footer holds the total, order button, help link and terms */
+        #bag-drawer .bag-link { font-size: 13px; color: #4f4b47; text-decoration: underline; text-underline-offset: 3px; background: none; padding: 6px 0; margin: -6px 0; white-space: nowrap; }
+        #bag-drawer .bag-link:hover { color: #161311; }
+        /* Bag header and compact product rows */
+        #bag-drawer .bag-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; background: #faf7f2; border-bottom: 1px solid rgba(22,19,17,.12); flex: none; }
+        #bag-drawer .bag-title { font: 400 23px/1.15 "Playfair Display", Georgia, serif; color: #161311; }
+        #bag-drawer .bag-title-count { font: 500 14px/1 Montserrat, sans-serif; color: #6b6661; margin-left: 8px; white-space: nowrap; }
+        #bag-drawer .bag-close { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid rgba(22,19,17,.18); display: flex; align-items: center; justify-content: center; transition: background-color .2s, color .2s; }
+        #bag-drawer .bag-close:hover { background: #282421; color: #faf7f2; }
+        #bag-drawer .bag-items { padding: 16px 20px; }
+        #bag-drawer .bag-line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid rgba(22,19,17,.12); }
+        #bag-drawer .bag-line + .bag-line { margin-top: 14px; }
+        #bag-drawer .bag-line-img { width: 64px; height: 76px; object-fit: cover; border-radius: 10px; background: #e7e0d3; }
+        #bag-drawer .bag-line-name { font: 400 17px/1.25 "Playfair Display", Georgia, serif; color: #161311; text-wrap: balance; }
+        #bag-drawer .bag-line-meta { display: block; font-size: 13px; color: #6b6661; margin-top: 1px; }
+        #bag-drawer .bag-line-price { font: 700 17px/1.25 "Playfair Display", Georgia, serif; align-self: start; white-space: nowrap; }
+        #bag-drawer .bag-qty { display: inline-flex; align-items: center; margin-top: 6px; border: 1px solid #8a857d; border-radius: 999px; }
+        #bag-drawer .bag-qty button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; color: #161311; border-radius: 50%; }
+        #bag-drawer .bag-qty button:hover { color: #7a5c1f; }
+        #bag-drawer .bag-qty button:focus-visible { outline: 2px solid #c8a45d; outline-offset: -2px; }
+        #bag-drawer .bag-qty span { min-width: 18px; text-align: center; font-weight: 700; font-size: 15px; }
+        @media (min-width: 640px) {
+            #bag-drawer .bag-head { padding: 16px 32px; }
+            #bag-drawer .bag-items { padding: 20px 32px; }
+        }
+        #bag-drawer .bag-msg { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: #6b6661; margin-top: 6px; }
+        #bag-drawer .bag-msg svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+        #bag-drawer .bag-msg-err { color: #b42318; }
+        #bag-drawer .bag-msg-ok { color: #0f7a3f; }
+        /* Darker field borders and hints, for easier reading; errors and the green city state keep their own colours */
+        #bag-drawer .bag-input:not([aria-invalid="true"]):not(.bag-input-ok) { border-color: rgba(22,19,17,.5); }
+        #bag-drawer .bag-input::placeholder { color: #857e77; opacity: 1; }
+        #bag-drawer .bag-cod-short { display: none; }
+        @media (max-width: 389px) { #bag-drawer .bag-ship-row { letter-spacing: 0.05em; } }
+        @media (max-width: 359px) { #bag-drawer .bag-cod-long { display: none; } #bag-drawer .bag-cod-short { display: inline; } }
+        #bag-drawer .bag-input.bag-input-ok { border-color: #0f7a3f; }
+        #bag-drawer .bag-label { display: block; margin-bottom: 6px; font-size: 10.5px; line-height: 1.3; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(22,19,17,.7); }
+        #bag-drawer .bag-label span { font-weight: 500; letter-spacing: 0; text-transform: none; color: #6b6661; font-size: 12px; }
+        #bag-drawer .bag-foot { flex: none; background: #faf7f2; border-top: 1px solid rgba(22,19,17,.12); padding: 12px 20px 14px; box-shadow: 0 -10px 24px rgba(22,19,17,.06); }
+        #bag-drawer .bag-total { margin-bottom: 10px; }
+        #bag-drawer .bag-breakdown { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(22,19,17,.12); }
+        #bag-drawer .bag-total-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        #bag-drawer .bag-total-label { display: block; font: 600 15px/1.3 Montserrat, sans-serif; color: #161311; }
+        #bag-drawer .bag-total-note { display: block; font-size: 13px; margin-top: 2px; }
+        #bag-drawer .bag-total-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+        #bag-drawer .bag-total-was { font: 400 14px/1.2 "Playfair Display", Georgia, serif; color: rgba(22,19,17,.5); text-decoration: line-through; white-space: nowrap; }
+        #bag-drawer .bag-total-amount { font: 700 24px/1.1 "Playfair Display", Georgia, serif; color: #161311; white-space: nowrap; }
+        #bag-drawer .bag-total-right .bag-link { margin: 0; padding: 2px 0; }
+        #bag-drawer .bag-cta { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; background: #282421; color: #faf7f2; border: 1px solid rgba(200,164,93,.75); font: 600 15px/1 Montserrat, sans-serif; transition: background-color .25s, color .25s; }
+        #bag-drawer .bag-cta .ic-w { color: #25D366; font-size: 18px; }
+        #bag-drawer .bag-cta:hover:not(:disabled) { background: #c8a45d; color: #161311; }
+        #bag-drawer .bag-cta:focus-visible { outline: 2px solid #c8a45d; outline-offset: 3px; }
+        #bag-drawer .bag-chat { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; color: #4f4b47; }
+        #bag-drawer .bag-chat:hover { color: #161311; }
+        #bag-drawer .bag-chat .bag-u { text-decoration: underline; text-underline-offset: 3px; }
+        #bag-drawer .bag-terms { text-align: center; font-size: 11.5px; line-height: 1.4; color: #6b6661; }
+        #bag-drawer .bag-terms a { text-decoration: underline; text-underline-offset: 2px; }
+        #bag-drawer .bag-msg.hidden, #bag-drawer .bag-link.hidden, #bag-drawer .bag-total-note.hidden, #bag-drawer .bag-total-was.hidden, #bag-drawer .bag-breakdown.hidden, #bag-drawer .bag-total.hidden, #bag-drawer .bag-cta.hidden, #bag-drawer .bag-terms.hidden { display: none; }
+        @media (min-width: 640px) { #bag-drawer .bag-foot { padding-left: 32px; padding-right: 32px; } }
+        @media (max-width: 359px) { #bag-drawer .bag-total-amount { font-size: 22px; } }
         /* Great Vibes (script accent, below the fold only) is added after page load, see "late-font" script */
 
         /* Inline SVG icons (Font Awesome Free 6.5.1 shapes, CC BY 4.0, fontawesome.com). Sized like the icon font: 1em tall, sits on the text baseline */
@@ -556,6 +610,10 @@
             height: 100vh;
             height: 100dvh;
         }
+        /* The bag casts its shadow only while it is open. Closed, it waits just off the right edge, and the shadow
+           used to turn that edge of the page grey. The shadow stays until the bag has finished sliding out. */
+        #bag-drawer { transition-property: transform, box-shadow; transition-duration: 0.5s, 0s; }
+        #bag-drawer.translate-x-full { box-shadow: none; transition-delay: 0s, 0.5s; }
 
         /* Pill Hover Transitions */
         .glass-pill {
@@ -937,7 +995,7 @@
                 "@type": "Product",
                 "name": "Elora Herbal Hair Oil (200 ml)",
                 "sku": "elora-hair-oil-200ml",
-                "image": ["https://elorabyrabi.store/hair-oil-1400.webp", "https://elorabyrabi.store/oil-pour-1400.jpg"],
+                "image": ["https://elorabyrabi.store/hair-oil-1400.webp?v=2", "https://elorabyrabi.store/oil-pour-1400.jpg"],
                 "description": "Deeply nourishing herbal hair oil steeped slowly for 8 hours at <45°C using 14 whole herbs and 6 cold-pressed oils.",
                 "brand": { "@id": "https://elorabyrabi.store/#brand" },
                 "offers": {
@@ -952,7 +1010,7 @@
                 "@type": "Product",
                 "name": "Elora Whitening & Brightening Cream (20 g)",
                 "sku": "elora-brightening-cream-20g",
-                "image": ["https://elorabyrabi.store/brightening-cream-1400.webp", "https://elorabyrabi.store/cream-ritual-1400.jpg"],
+                "image": ["https://elorabyrabi.store/brightening-cream-1400.webp?v=2", "https://elorabyrabi.store/cream-ritual-1400.jpg"],
                 "description": "Hydrating 20 g daily face cream enriched with 24K Gold, Vitamin C, and natural herbal extracts with daily SPF 50 sun protection.",
                 "brand": { "@id": "https://elorabyrabi.store/#brand" },
                 "offers": {
@@ -967,7 +1025,7 @@
                 "@type": "Product",
                 "name": "Elora Complete Hair & Skin Set (Bundle)",
                 "sku": "elora-complete-set",
-                "image": ["https://elorabyrabi.store/hair-oil-1400.webp", "https://elorabyrabi.store/brightening-cream-1400.webp"],
+                "image": ["https://elorabyrabi.store/hair-oil-1400.webp?v=2", "https://elorabyrabi.store/brightening-cream-1400.webp?v=2"],
                 "description": "Complete Hair & Skin Set pairing the 200 ml Elora Herbal Hair Oil and 20 g SPF 50 Whitening & Brightening Cream.",
                 "brand": { "@id": "https://elorabyrabi.store/#brand" },
                 "offers": {
@@ -1000,6 +1058,134 @@
         #infusion .pinned-sticky { pointer-events: none; }
         #infusion .pinned-sticky > * { pointer-events: auto; }
     </style>
+    <style id="phone-sizes">
+        /* Bigger small text and tap areas on phones (Dec 2026). Desktop, tablets and the bag keep their sizes.
+           Sentences are 14px or more, capital labels 13px (12px where a line is full). Capitals have tighter
+           letter-spacing than on desktop, so the bigger labels still fit on one line. */
+        @media (max-width: 639px), (max-width: 1023px) and (max-height: 480px) {   /* phones upright, phones sideways */
+            /* 1. Text. This first group covers every 10px, 11px and 12px text outside the bag; the rest are the exceptions. */
+            :where(header, main, footer, #mobile-drawer, #mobile-buybar, #review-lightbox) :is(.text-\[10px\], .text-\[11px\]) { font-size: 14px; }
+            :where(main) .text-xs { font-size: 14px; }
+            :where(header, main, footer, #mobile-drawer, #mobile-buybar, #review-lightbox) .uppercase:is(.text-\[10px\], .text-\[11px\]) { font-size: 13px; }
+            :where(main, footer, #mobile-drawer) :is(.tracking-\[0\.28em\], .tracking-\[0\.3em\]) { letter-spacing: 0.18em; }
+            :where(main, footer, #mobile-drawer) :is(.tracking-\[0\.2em\], .tracking-\[0\.22em\]) { letter-spacing: 0.12em; }
+            :where(main, #mobile-buybar, #review-lightbox) :is(.tracking-\[0\.14em\], .tracking-\[0\.16em\], .tracking-\[0\.18em\]) { letter-spacing: 0.06em; }
+            :where(footer, #mobile-drawer) .tracking-\[0\.4em\] { letter-spacing: 0.24em; }
+
+            /* Header and menu */
+            #atelier-header .wordmark-sub { font-size: 12px; letter-spacing: 0.24em; }
+            #mobile-drawer .menu-contact { letter-spacing: 0.05em; }
+            #lightbox-caption { font-size: 14px; letter-spacing: 0; text-transform: none; }   /* normal letters, so the name and product fit */
+
+            /* First screen, phone sideways: both buttons stay side by side */
+            main .wide-hero\:flex .uppercase { letter-spacing: 0.06em; }
+            main .wide-hero\:flex a.rounded-full { min-height: 44px; }
+
+            /* Strip under the first photo: normal letters, so all three facts fit across the screen */
+            main .trust-strip { font-size: clamp(10.5px, 3vw, 13px); letter-spacing: 0; text-transform: none; padding-left: 10px; padding-right: 10px; }
+            main .trust-strip .text-gold { font-size: 9px; padding: 0; }
+
+            /* Product cards */
+            main .card-meta { letter-spacing: 0.1em; }
+            .pg-m .pg-slide .uppercase { font-size: clamp(10px, 3.05vw, 12px); letter-spacing: 0.04em; }
+            .pg-m .pg-slide .italic { font-size: clamp(11px, 3.3vw, 13px); }
+            .pg-m .pg-dots { bottom: 54px; }
+            [data-swipe-tabs] [role="tab"] { min-height: 44px; }
+            [data-swipe-tabs] [role="tabpanel"] > .grid { grid-template-columns: auto auto; font-size: 13px; }
+            [data-swipe-tabs] [role="tabpanel"] > .grid > div { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+            #duology p [data-elora] { white-space: nowrap; }              /* keeps "Rs. 1,850" on one line */
+
+            /* 8-hour section */
+            #infusion .read span, #infusion .read .rc, #infusion .step-tag, #infusion .chips i { font-size: 13px; }
+            #infusion .read span { letter-spacing: 0.1em; white-space: nowrap; }
+            #infusion .read .rc { letter-spacing: 0.06em; }
+            #infusion .step-tag { letter-spacing: 0.14em; }
+            #infusion .chips i { letter-spacing: 0.05em; }
+            #infusion .rn small { font-size: 12px; letter-spacing: 0.04em; }
+
+            /* Ingredients: photo labels, then the ingredient buttons */
+            #ing-type, #table-overview-btn, #table-overview-btn .ic-w, #ing-part { font-size: 12px; letter-spacing: 0.04em; }
+            #ing-type:has(.type-long) { font-size: clamp(10px, calc((100vw - 224px) / 13.1), 12px); letter-spacing: 0; white-space: nowrap; }   /* "Cold-pressed oil // 15" beside "Full table" */
+            #ing-latin { font-size: 14px; }
+            #ing-lens-stage .lens-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+            #mobile-herb-pills { gap: 8px; }
+            #mobile-herb-pills .ing-pill { font-size: 14px; letter-spacing: 0; min-height: 36px; padding: 0 12px; }
+            .pill-hint, main .rv-meta { font-size: 14px; }
+            main .rv-meta { letter-spacing: 0.01em; }
+
+            /* Checkout bar at the bottom of the screen */
+            #mobile-buybar #buybar-total ~ span { white-space: nowrap; }
+            #mobile-buybar #buybar-summary { font-size: 12px; letter-spacing: 0.03em; }
+            #mobile-buybar-btn { flex: none; padding: 0 16px; }
+
+            /* Family photo label, review heading and the last two buttons */
+            #patronage figure .uppercase { font-size: clamp(11px, 3.2vw, 13px); letter-spacing: 0.04em; }
+            #patronage figure .italic { font-size: clamp(12px, 3.4vw, 14px); }
+            #patronage .swipe-hint { white-space: nowrap; }
+            #patronage .review-card .text-\[\#25D366\] { letter-spacing: 0.04em; white-space: nowrap; }
+            main .cta-row > * { letter-spacing: 0.07em; padding-left: 20px; padding-right: 20px; }
+            main .cta-row [data-elora], #mobile-drawer nav [data-elora] { white-space: nowrap; }
+
+            /* Footer */
+            .legal-links { font-size: 14px; letter-spacing: 0.02em; gap: 0 18px; }
+            footer .copyright { letter-spacing: 0.05em; text-wrap: balance; }
+
+            /* 2. Tap areas: at least 44px, without overlapping a neighbour */
+            button[aria-label="Open Menu"], button[aria-label="Close photo"] { --tap-x: 5px; --tap-y: 5px; }
+            button[aria-label="Close photo"] { --tap-x: 7px; --tap-y: 7px; }
+            .pg-dot { position: relative; }
+            .pg-dot::before { content: ""; position: absolute; inset: -10px 0; }
+            .pg-dot:first-child::before { left: -20px; }
+            .pg-dot:last-child::before { right: -20px; }
+            #infusion .rn::before { content: ""; position: absolute; inset: -6px -5px; }
+            #table-overview-btn::before { inset: -10px -8px -16px; }      /* 10px is the space above it; the photo cuts off the rest */
+            #mobile-herb-pills .ing-pill { --tap-x: 4px; --tap-y: 4px; }  /* half of the 8px gap between buttons */
+            #mobile-drawer nav a:last-child { padding: 6px 0; margin: -6px 0; }
+            #mobile-drawer .menu-contact a { padding: 12px 0; margin: -12px 0; }
+            footer .contact-phone { position: relative; }
+            footer .contact-phone::before { content: ""; position: absolute; inset: -8px; }
+            footer .social-links { gap: 0; margin: -8px 0; }
+            footer .social-links a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+            footer .social-links a::before { content: none; }
+            .legal-links a { padding: 12px 4px; }
+        }
+        /* Narrow phones: a little smaller or tighter where 13px would break the line */
+        @media (max-width: 374px) {
+            main .tracking-\[0\.3em\] { letter-spacing: 0.1em; }
+            main :is([data-product-add], [onclick^="addDuoBundle"].bg-soot) { letter-spacing: 0.08em; padding-left: 20px; padding-right: 20px; }
+            [data-swipe-tabs] [role="tab"], [data-swipe-tabs] [role="tabpanel"] > .grid { font-size: 12px; }
+            [data-swipe-tabs] [role="tab"] { letter-spacing: 0.02em; }
+            main .cta-row > * { letter-spacing: 0.03em; }
+            #mobile-drawer nav .uppercase, #mobile-drawer .menu-contact { font-size: 12px; letter-spacing: 0.02em; }
+            #lightbox-caption { font-size: 13px; }
+            #mobile-buybar-btn { font-size: 12px; letter-spacing: 0.03em; padding: 0 14px; }
+            #mobile-buybar #buybar-summary { letter-spacing: 0; }
+        }
+        @media (max-width: 359px) {
+            main .tracking-\[0\.28em\] { letter-spacing: 0.08em; }
+            [data-swipe-tabs] [role="tab"] { font-size: 11px; }
+            [data-swipe-tabs] [role="tabpanel"] > .grid > div { gap: 4px; padding-left: 6px; padding-right: 6px; white-space: normal; }
+            main [onclick^="addDuoBundle"].bg-soot { padding-left: 10px; padding-right: 10px; }
+            #mobile-buybar #buybar-summary { font-size: 11px; }
+            #infusion .read span { font-size: 12px; letter-spacing: 0.02em; }
+            #mobile-herb-pills .ing-pill { padding: 0 10px; }
+            .pill-hint { font-size: 13px; }
+            #ing-type, #table-overview-btn, #table-overview-btn .ic-w { font-size: 10px; letter-spacing: 0.02em; white-space: nowrap; }
+            #ing-type .type-long { display: block; }                      /* no room beside "Full table", so it takes two lines */
+            main .review-card .tracking-\[0\.16em\] { font-size: 12px; letter-spacing: 0.02em; }
+            main .cta-row > * { font-size: 12px; letter-spacing: 0.01em; }
+        }
+    </style>
+    <style id="tabs-no-box">
+        /* Phones: the product tabs (Overview, Key Actives, How to Use) sit on the page without a box around them.
+           To bring the box back, delete this whole style block. */
+        @media (max-width: 639px), (max-width: 1023px) and (max-height: 480px) {   /* phones upright, phones sideways */
+            [data-swipe-tabs] { background: none; border: 0; border-radius: 0; overflow: visible; }
+            [data-swipe-tabs] [role="tablist"] { background: none; padding-left: 0; padding-right: 0; }
+            [data-swipe-tabs] > div:last-child { padding-left: 0; padding-right: 0; justify-content: flex-start; }   /* text lines up with the title */
+            [data-swipe-tabs] .bg-travertine { background-color: #faf7f2; }        /* the lighter cream, so the labels still show */
+        }
+    </style>
 </head>
 <body class="font-montserrat antialiased selection:bg-gold/30 selection:text-espresso">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="ic-arrow-down" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></symbol><symbol id="ic-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol><symbol id="ic-bag-shopping" viewBox="0 0 448 512"><path d="M160 112c0-35.3 28.7-64 64-64s64 28.7 64 64v48H160V112zm-48 48H48c-26.5 0-48 21.5-48 48V416c0 53 43 96 96 96H352c53 0 96-43 96-96V208c0-26.5-21.5-48-48-48H336V112C336 50.1 285.9 0 224 0S112 50.1 112 112v48zm24 48a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm152 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"/></symbol><symbol id="ic-bars-staggered" viewBox="0 0 512 512"><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM64 256c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H96c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></symbol><symbol id="ic-check" viewBox="0 0 448 512"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></symbol><symbol id="ic-chevron-left" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol><symbol id="ic-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol><symbol id="ic-circle-check" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></symbol><symbol id="ic-comment-dots" viewBox="0 0 512 512"><path d="M256 448c141.4 0 256-93.1 256-208S397.4 32 256 32S0 125.1 0 240c0 45.1 17.7 86.8 47.7 120.9c-1.9 24.5-11.4 46.3-21.4 62.9c-5.5 9.2-11.1 16.6-15.2 21.6c-2.1 2.5-3.7 4.4-4.9 5.7c-.6 .6-1 1.1-1.3 1.4l-.3 .3 0 0 0 0 0 0 0 0c-4.6 4.6-5.9 11.4-3.4 17.4c2.5 6 8.3 9.9 14.8 9.9c28.7 0 57.6-8.9 81.6-19.3c22.9-10 42.4-21.9 54.3-30.6c31.8 11.5 67 17.9 104.1 17.9zM128 208a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm128 0a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm96 32a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></symbol><symbol id="ic-expand" viewBox="0 0 448 512"><path d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zM64 352c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64V352zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32H320zM448 352c0-17.7-14.3-32-32-32s-32 14.3-32 32v64H320c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32V352z"/></symbol><symbol id="ic-facebook-f" viewBox="0 0 320 512"><path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"/></symbol><symbol id="ic-fire-flame-simple" viewBox="0 0 384 512"><path d="M372.5 256.5l-.7-1.9C337.8 160.8 282 76.5 209.1 8.5l-3.3-3C202.1 2 197.1 0 192 0s-10.1 2-13.8 5.5l-3.3 3C102 76.5 46.2 160.8 12.2 254.6l-.7 1.9C3.9 277.3 0 299.4 0 321.6C0 426.7 86.8 512 192 512s192-85.3 192-190.4c0-22.2-3.9-44.2-11.5-65.1zm-90.8 49.5c4.1 9.3 6.2 19.4 6.2 29.5c0 53-43 96.5-96 96.5s-96-43.5-96-96.5c0-10.1 2.1-20.3 6.2-29.5l1.9-4.3c15.8-35.4 37.9-67.7 65.3-95.1l8.9-8.9c3.6-3.6 8.5-5.6 13.6-5.6s10 2 13.6 5.6l8.9 8.9c27.4 27.4 49.6 59.7 65.3 95.1l1.9 4.3z"/></symbol><symbol id="ic-instagram" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></symbol><symbol id="ic-magnifying-glass-plus" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM184 296c0 13.3 10.7 24 24 24s24-10.7 24-24V232h64c13.3 0 24-10.7 24-24s-10.7-24-24-24H232V120c0-13.3-10.7-24-24-24s-24 10.7-24 24v64H120c-13.3 0-24 10.7-24 24s10.7 24 24 24h64v64z"/></symbol><symbol id="ic-minus" viewBox="0 0 448 512"><path d="M432 256c0 17.7-14.3 32-32 32L48 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l352 0c17.7 0 32 14.3 32 32z"/></symbol><symbol id="ic-plus" viewBox="0 0 448 512"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></symbol><symbol id="ic-seedling" viewBox="0 0 512 512"><path d="M512 32c0 113.6-84.6 207.5-194.2 222c-7.1-53.4-30.6-101.6-65.3-139.3C290.8 46.3 364 0 448 0h32c17.7 0 32 14.3 32 32zM0 96C0 78.3 14.3 64 32 64H64c123.7 0 224 100.3 224 224v32V480c0 17.7-14.3 32-32 32s-32-14.3-32-32V320C100.3 320 0 219.7 0 96z"/></symbol><symbol id="ic-star" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/></symbol><symbol id="ic-tiktok" viewBox="0 0 448 512"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></symbol><symbol id="ic-whatsapp" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></symbol><symbol id="ic-xmark" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></symbol></svg>
@@ -1026,7 +1212,7 @@
             <div class="w-2/4 sm:w-1/3 xl:w-1/5 flex flex-col items-center justify-center text-center">
                 <a href="#top" class="no-underline text-current group flex flex-col items-center">
                     <span class="font-playfair text-xl sm:text-3xl md:text-4xl short-land:text-2xl tracking-[0.18em] font-normal leading-none drop-shadow">ELORA</span>
-                    <span class="text-[length:10.5px] uppercase tracking-[0.35em] opacity-85 mt-1">BY RABI</span>
+                    <span class="wordmark-sub text-[length:10.5px] uppercase tracking-[0.35em] opacity-85 mt-1">BY RABI</span>
                 </a>
             </div>
 
@@ -1067,7 +1253,7 @@
             <a href="#patronage" onclick="closeMenuForNav()" class="font-playfair text-2xl text-cream hover:text-gold no-underline pb-3.5 line-b-light">05. Our Story &amp; Reviews</a>
             <a href="#faq" onclick="closeMenuForNav()" class="font-playfair text-2xl text-cream hover:text-gold no-underline">06. FAQ &amp; Delivery Info</a>
         </nav>
-        <div class="pt-5 line-t-light flex justify-between items-center text-[11px] uppercase tracking-[0.2em] text-cream/60">
+        <div class="menu-contact pt-5 line-t-light flex justify-between items-center text-[11px] uppercase tracking-[0.2em] text-cream/60">
             <span>WhatsApp Concierge</span>
             <a href="https://wa.me/923332952456" target="_blank" rel="noopener noreferrer" class="text-gold font-bold no-underline flex items-center gap-1.5">
                 <i class="ic-w text-sm" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-whatsapp"/></svg></i> <span data-elora="phone">+92 333 2952456</span>
@@ -1080,87 +1266,90 @@
     <aside id="bag-drawer" role="dialog" aria-modal="true" aria-label="Your Ritual Bag" inert class="fixed top-0 right-0 w-full max-w-md bg-travertine text-espresso z-50 transform translate-x-full transition-transform duration-500 ease-out flex flex-col justify-between line-l shadow-2xl">
         
         <!-- Pinned Top Header -->
-        <div class="px-5 py-4 sm:px-8 sm:py-6 line-b flex justify-between items-center bg-cream shrink-0">
-            <div>
-                <span class="text-[11px] uppercase tracking-[0.28em] text-gold font-bold block mb-0.5">Order Summary</span>
-                <h3 class="font-playfair text-xl sm:text-2xl">Your Ritual Bag</h3>
-            </div>
-            <button onclick="closeBag()" aria-label="Close Ritual Bag" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-espresso/15 flex items-center justify-center hover:bg-soot hover:text-cream transition-colors">
+        <div class="bag-head">
+            <h3 class="bag-title">Your Ritual Bag<span id="bag-head-count" class="bag-title-count"></span></h3>
+            <button onclick="closeBag()" aria-label="Close Ritual Bag" class="bag-close">
                 <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 384 512" width="0.75em" height="1em" focusable="false"><use href="#ic-xmark"/></svg></i>
             </button>
         </div>
 
         <!-- Unified Scrollable Body (Items + Delivery Details Form scroll together cleanly) -->
         <div id="bag-scroll-body" class="overflow-y-auto grow flex flex-col justify-between">
-            <div id="bag-items" class="p-5 sm:p-8 space-y-5 sm:space-y-6">
+            <div id="bag-items" class="bag-items">
                 <!-- Populated via JS -->
             </div>
 
             <div>
                 <!-- Delivery Details Section (Hidden when bag is empty; scrolls naturally above mobile keyboard) -->
                 <div id="bag-form-section" class="p-5 sm:px-8 sm:py-6 bg-cream/60 line-t space-y-3">
-                    <div class="space-y-2 pb-3 line-b text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em]">
-    <div class="flex justify-between items-baseline gap-3 text-espresso/60">
-        <span class="shrink-0">Shipping</span>
-        <span class="font-semibold text-espresso text-right min-w-0">Cash on Delivery · 2–5 Days</span>
-    </div>
-    <div class="flex justify-between items-baseline gap-3 text-espresso/60">
-        <span class="shrink-0">Delivery</span>
-        <span id="bag-delivery-rate" class="font-semibold text-espresso text-right min-w-0">Rs. 250 · Nationwide</span>
-    </div>
-</div>                    <div class="space-y-2.5 pt-1">
-                        <div class="flex items-center justify-between">
+                    <div class="bag-ship-row pb-3 line-b text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em]">
+                        <div class="flex justify-between items-baseline gap-3 text-espresso/60">
+                            <span class="min-w-0"><span class="bag-cod-long">Cash on delivery</span><span class="bag-cod-short">COD</span> · 2&#8288;–&#8288;5&nbsp;days</span>
+                            <span id="bag-delivery-rate" class="font-semibold text-espresso text-right shrink-0">Rs.&nbsp;250 nationwide</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 pt-1">
+                        <div class="flex items-center justify-between" style="margin-bottom:6px">
                             <p class="text-[11px] uppercase tracking-[0.16em] font-bold text-espresso/70">Delivery details</p>
                             <button type="button" id="clear-cust-btn" onclick="clearSavedCustomer()" class="hidden text-[10px] uppercase tracking-[0.14em] text-espresso/50 hover:text-espresso underline font-semibold">
                                 Clear saved
                             </button>
                         </div>
-                        <input id="f-name" oninput="clearFieldError(this)" type="text" autocomplete="name" enterkeyhint="next" placeholder="Full name" aria-label="Full name" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
-                        <input id="f-phone" oninput="clearFieldError(this)" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="Mobile (e.g. 0333 1234567)" aria-label="Phone number" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
-                        <input id="f-city" oninput="clearFieldError(this); updateDeliveryDisplay()" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="City (e.g. Islamabad, Lahore, Karachi)" aria-label="City" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
-                        <textarea id="f-addr" oninput="clearFieldError(this)" rows="2" autocomplete="street-address" enterkeyhint="done" placeholder="Full delivery address" aria-label="Delivery address" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow"></textarea>
+                        <div>
+                            <label for="f-name" class="bag-label">Full name</label>
+                            <input id="f-name" oninput="clearFieldError(this)" type="text" autocomplete="name" enterkeyhint="next" aria-describedby="f-name-err" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                            <p id="f-name-err" class="bag-msg bag-msg-err hidden"></p>
+                        </div>
+                        <div>
+                            <label for="f-phone" class="bag-label">Mobile number <span>(for WhatsApp)</span></label>
+                            <input id="f-phone" oninput="clearFieldError(this)" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="e.g. 0333 1234567" aria-describedby="f-phone-err" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                            <p id="f-phone-err" class="bag-msg bag-msg-err hidden"></p>
+                        </div>
+                        <div>
+                            <label for="f-city" class="bag-label">City</label>
+                            <input id="f-city" oninput="clearFieldError(this); updateDeliveryDisplay()" onfocus="updateDeliveryDisplay()" onblur="updateDeliveryDisplay()" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="e.g. Islamabad, Lahore, Karachi" aria-describedby="bag-city-note f-city-err" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
+                            <p id="bag-city-note" class="bag-msg hidden" aria-live="polite"></p>
+                            <p id="f-city-err" class="bag-msg bag-msg-err hidden"></p>
+                        </div>
+                        <div>
+                            <label for="f-addr" class="bag-label">Address</label>
+                            <textarea id="f-addr" oninput="clearFieldError(this)" rows="2" autocomplete="street-address" enterkeyhint="done" placeholder="House number, street, area" aria-describedby="f-addr-err" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow"></textarea>
+                            <p id="f-addr-err" class="bag-msg bag-msg-err hidden"></p>
+                        </div>
                         <p id="bag-saved" class="hidden text-xs font-semibold" style="color:#0f7a3f"></p>
-                        <p id="f-err" role="alert" class="hidden text-xs text-red-700 font-medium"></p>
-                        <p class="text-xs text-espresso/70">No payment now. Checkout saves your order with us and opens WhatsApp, where we confirm it. You pay cash on delivery.</p>
+                        <p class="text-xs text-espresso/70">No payment now. Placing your order saves it with us and opens WhatsApp, where we confirm it. You pay cash on delivery.</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Compact Pinned Checkout Footer (With "Need Help?" + "Checkout" Buttons) -->
-        <div class="px-5 pt-3.5 sm:px-8 sm:pt-4 bg-cream line-t space-y-2.5 shrink-0" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
-            <!-- Total card: the bag's summary, set apart from the rows above -->
-            <div id="bag-total-row" class="bg-travertine border border-espresso/10 rounded-2xl" style="padding:14px 18px">
-                <!-- Price breakdown: products, bundle saving, delivery. Hidden until the arrow is tapped -->
-                <div id="bag-breakdown" class="hidden" style="padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(22,19,17,.12)"></div>
-                <div class="flex justify-between items-center gap-3">
+        <!-- Pinned footer: total, order button, help link and terms -->
+        <div class="bag-foot" style="padding-bottom:calc(14px + env(safe-area-inset-bottom))">
+            <div id="bag-total-row" class="bag-total">
+                <!-- Price breakdown: products, bundle saving, delivery. Hidden until "See breakdown" is tapped -->
+                <div id="bag-breakdown" class="hidden bag-breakdown"></div>
+                <div class="bag-total-main">
                     <div class="min-w-0">
-                        <span id="bag-total-label" class="block text-xs uppercase tracking-[0.22em] font-bold">Total</span>
-                        <span id="bag-total-note" class="hidden block text-xs font-semibold" style="margin-top:6px"></span>
+                        <span id="bag-total-label" class="bag-total-label">Total</span>
+                        <span id="bag-total-note" class="hidden bag-total-note"></span>
                     </div>
-                    <div class="flex items-center shrink-0" style="gap:4px">
-                        <div class="flex flex-col items-end">
-                            <span id="bag-original-total" class="hidden font-playfair text-sm text-espresso/40 line-through whitespace-nowrap">Rs. 2,950</span>
-                            <span id="bag-total" class="font-playfair font-bold whitespace-nowrap" style="font-size:30px;line-height:1.1">Rs. 0</span>
-                        </div>
-                        <button id="bag-breakdown-btn" type="button" onclick="toggleBagBreakdown()" aria-expanded="false" aria-controls="bag-breakdown" aria-label="Show price breakdown" class="hidden items-center justify-center shrink-0" style="width:40px;height:44px;margin:-8px -10px -8px 0;background:none">
-                            <span class="bd-ring flex items-center justify-center rounded-full border border-espresso/20 bg-cream" style="width:28px;height:28px">
-                                <svg class="bd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="#161311" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </button>
+                    <div class="bag-total-right">
+                        <span id="bag-original-total" class="hidden bag-total-was">Rs. 2,950</span>
+                        <span id="bag-total" class="bag-total-amount">Rs. 0</span>
+                        <button id="bag-breakdown-btn" type="button" onclick="toggleBagBreakdown()" aria-expanded="false" aria-controls="bag-breakdown" class="hidden bag-link">See breakdown</button>
                     </div>
                 </div>
             </div>
-            <button id="confirm-btn" type="button" onclick="dispatchWhatsApp()" class="w-full py-4 bg-soot text-cream border border-gold/75 hover:bg-gold hover:text-espresso rounded-full text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] font-bold transition-all duration-300 flex items-center justify-center gap-3 shadow-xl whitespace-nowrap">
-    <i class="ic-w text-lg text-[#25D366]" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-whatsapp"/></svg></i>
-    <span id="confirm-btn-label">Checkout</span>
-</button>
-<button type="button" onclick="askBagQuestion()" class="w-full py-2.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-espresso/70 hover:text-gold transition-colors flex items-center justify-center gap-2">
-    <i class="ic-w text-sm" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-comment-dots"/></svg></i>
-    <span>Questions? <span class="underline underline-offset-4">Chat with us</span></span>
-</button>
-<p id="bag-terms" class="text-center text-espresso/70" style="font-size:11px;line-height:1.4;margin-top:-4px">By checking out you agree to our <a href="terms.html" target="_blank" rel="noopener" class="underline">Terms</a> and <a href="returns.html" target="_blank" rel="noopener" class="underline">Returns</a>.</p> 
-       </div>
+            <button id="confirm-btn" type="button" onclick="dispatchWhatsApp()" class="bag-cta">
+                <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-whatsapp"/></svg></i>
+                <span id="confirm-btn-label">Place order on WhatsApp</span>
+            </button>
+            <button type="button" onclick="askBagQuestion()" class="bag-chat">
+                <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-comment-dots"/></svg></i>
+                <span>Questions? <span class="bag-u">Chat with us</span></span>
+            </button>
+            <p id="bag-terms" class="bag-terms">By placing your order you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="returns.html" target="_blank" rel="noopener">Returns</a>.</p>
+        </div>
     </aside>
     <!-- CUSTOMER REVIEW PHOTO LIGHTBOX MODAL (Uncropped 9:16 View) -->
     <div id="review-lightbox" onclick="closeReviewLightbox()" role="dialog" aria-modal="true" aria-label="Customer photo view" class="fixed inset-0 z-50 bg-espresso/85 backdrop-blur-md hidden items-center justify-center p-4">
@@ -1287,7 +1476,7 @@
 
         <!-- TRUST BAR (2x2 Grid on md/lg Tablets & Smaller Laptops; 4-Column Row on xl+ 1280px) -->
         <div class="bg-umber text-cream line-b-light relative z-20">
-            <div class="md:hidden h-[34px] px-3 flex items-center justify-between text-[length:10.5px] uppercase tracking-[0.08em] font-semibold text-cream/85 whitespace-nowrap overflow-x-auto no-scrollbar">
+            <div class="trust-strip md:hidden h-[34px] px-3 flex items-center justify-between text-[length:10.5px] uppercase tracking-[0.08em] font-semibold text-cream/85 whitespace-nowrap overflow-x-auto no-scrollbar">
                 <span>100% Natural Herbs</span>
                 <span class="text-gold text-[11px] px-1">✦</span>
                 <span>8-Hr Slow Infusion</span>
@@ -1338,11 +1527,11 @@
                 <article id="crown-mobile" class="bg-travertine px-4 sm:px-6 py-6 flex flex-col justify-between reveal">
                     <div>
                         <div class="flex justify-between items-center md:flex-col md:items-start md:gap-0.5 text-[11px] uppercase tracking-[0.22em] text-espresso/55 font-bold mb-2 px-0.5 card-meta">
-                            <span>01 // HERBAL HAIR OIL</span>
+                            <span>HERBAL HAIR OIL</span>
                             <span>200 ML</span>
                         </div>
 
-                        <div class="pg-m relative w-full aspect-[4/4.3] rounded-2xl bg-espresso overflow-hidden shadow-md border border-espresso/10 mb-4" data-gallery="track" role="region" aria-roledescription="carousel" aria-label="Elora Herbal Hair Oil photos"><div class="pg-track" tabindex="0" aria-label="Swipe to see more photos"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Herbal Hair Oil Flatlay" data-src="hair-oil-800.webp" data-srcset="hair-oil-800.webp 800w, hair-oil-1400.webp 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">8-Hour Gentle Infusion</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">14 Herbs &amp; 6 Oils</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 42%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Pouring Elora Herbal Hair Oil into the palm of a hand" data-src="oil-pour-800.jpg" data-srcset="oil-pour-800.jpg 800w, oil-pour-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">100% Herbal</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">6 Cold-Pressed Oils</span></div></div></div><div class="pg-dots" role="group" aria-label="Choose photo"><button type="button" class="pg-dot" data-pg-go="0" aria-label="Show photo 1 of 2" aria-current="true"></button><button type="button" class="pg-dot" data-pg-go="1" aria-label="Show photo 2 of 2" aria-current="false"></button></div></div>
+                        <div class="pg-m relative w-full aspect-[4/4.3] rounded-2xl bg-espresso overflow-hidden shadow-md border border-espresso/10 mb-4" data-gallery="track" role="region" aria-roledescription="carousel" aria-label="Elora Herbal Hair Oil photos"><div class="pg-track" tabindex="0" aria-label="Swipe to see more photos"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Herbal Hair Oil Flatlay" data-src="hair-oil-800.webp?v=2" data-srcset="hair-oil-800.webp?v=2 800w, hair-oil-1400.webp?v=2 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">8-Hour Gentle Infusion</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">14 Herbs &amp; 6 Oils</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 42%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Pouring Elora Herbal Hair Oil into the palm of a hand" data-src="oil-pour-800.jpg" data-srcset="oil-pour-800.jpg 800w, oil-pour-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">100% Herbal</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">6 Cold-Pressed Oils</span></div></div></div><div class="pg-dots" role="group" aria-label="Choose photo"><button type="button" class="pg-dot" data-pg-go="0" aria-label="Show photo 1 of 2" aria-current="true"></button><button type="button" class="pg-dot" data-pg-go="1" aria-label="Show photo 2 of 2" aria-current="false"></button></div></div>
 
                         <div class="mb-4">
                             <h3 class="font-playfair text-2xl text-espresso leading-tight mb-3 md:min-h-[3.6rem] flex items-end">Elora Herbal Hair Oil</h3>
@@ -1401,11 +1590,11 @@
                             <div id="oil-panel-1" role="tabpanel" aria-labelledby="oil-tab-1" class="oil-m-panel hidden space-y-2 text-xs">
                                 <div class="p-2.5 rounded-lg bg-travertine">
                                     <span class="text-[11px] uppercase tracking-[0.18em] text-gold font-bold block mb-0.5">14 Whole Herbs</span>
-                                    <p class="text-espresso font-medium leading-relaxed">Amla, Reetha, Shikakai, Balchar, Ratanjot, Rosemary Leaves, Black Cumin, Methi Dana, Alsi, Nagar Motha &amp; Poppy Seeds.</p>
+                                    <p class="text-espresso font-medium leading-relaxed">Amla, Reetha, Shikakai, Balchar, Ratanjot, Rosemary Leaves, Black Cumin, Methi Dana, Alsi, Nagar Motha, Poppy Seeds, Aloe Vera, Hibiscus &amp; Bhringraj.</p>
                                 </div>
                                 <div class="p-2.5 rounded-lg bg-travertine">
                                     <span class="text-[11px] uppercase tracking-[0.18em] text-gold font-bold block mb-0.5">6 Cold-Pressed Oils</span>
-                                    <p class="text-espresso font-medium leading-relaxed">Argan Oil, Jojoba Oil, Pumpkin Seed Oil &amp; Sweet Almond Oil extracted without high heat.</p>
+                                    <p class="text-espresso font-medium leading-relaxed">Argan Oil, Jojoba Oil, Pumpkin Seed Oil, Sweet Almond Oil, Coconut Oil &amp; Sesame Oil extracted without high heat.</p>
                                 </div>
                             </div>
 
@@ -1423,11 +1612,11 @@
                 <article id="complexion-mobile" class="bg-travertine px-4 sm:px-6 py-6 flex flex-col justify-between reveal">
                     <div>
                         <div class="flex justify-between items-center md:flex-col md:items-start md:gap-0.5 text-[11px] uppercase tracking-[0.22em] text-espresso/55 font-bold mb-2 px-0.5 card-meta">
-                            <span>02 // BRIGHTENING FACE CREAM</span>
+                            <span>BRIGHTENING FACE CREAM</span>
                             <span>20 G</span>
                         </div>
 
-                        <div class="pg-m relative w-full aspect-[4/4.3] rounded-2xl bg-espresso overflow-hidden shadow-md border border-espresso/10 mb-4" data-gallery="track" role="region" aria-roledescription="carousel" aria-label="Whitening &amp; Brightening Cream photos"><div class="pg-track" tabindex="0" aria-label="Swipe to see more photos"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Whitening and Brightening Cream 20g on Travertine" data-src="brightening-cream-800.webp" data-srcset="brightening-cream-800.webp 800w, brightening-cream-1400.webp 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">Sun Protection • SPF 50</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">24K Gold &amp; Vitamin C</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 55%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="A woman smoothing Elora Whitening and Brightening Cream onto her cheek" data-src="cream-ritual-800.jpg" data-srcset="cream-ritual-800.jpg 800w, cream-ritual-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">Morning &amp; Evening</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">Daily Ritual</span></div></div></div><div class="pg-dots" role="group" aria-label="Choose photo"><button type="button" class="pg-dot" data-pg-go="0" aria-label="Show photo 1 of 2" aria-current="true"></button><button type="button" class="pg-dot" data-pg-go="1" aria-label="Show photo 2 of 2" aria-current="false"></button></div></div>
+                        <div class="pg-m relative w-full aspect-[4/4.3] rounded-2xl bg-espresso overflow-hidden shadow-md border border-espresso/10 mb-4" data-gallery="track" role="region" aria-roledescription="carousel" aria-label="Whitening &amp; Brightening Cream photos"><div class="pg-track" tabindex="0" aria-label="Swipe to see more photos"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Whitening and Brightening Cream 20g on Travertine" data-src="brightening-cream-800.webp?v=2" data-srcset="brightening-cream-800.webp?v=2 800w, brightening-cream-1400.webp?v=2 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">Sun Protection • SPF 50</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">24K Gold &amp; Vitamin C</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 55%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="A woman smoothing Elora Whitening and Brightening Cream onto her cheek" data-src="cream-ritual-800.jpg" data-srcset="cream-ritual-800.jpg 800w, cream-ritual-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-md text-cream px-3 py-1.5 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">Morning &amp; Evening</span><span class="text-gold font-playfair italic text-[11px] whitespace-nowrap shrink-0">Daily Ritual</span></div></div></div><div class="pg-dots" role="group" aria-label="Choose photo"><button type="button" class="pg-dot" data-pg-go="0" aria-label="Show photo 1 of 2" aria-current="true"></button><button type="button" class="pg-dot" data-pg-go="1" aria-label="Show photo 2 of 2" aria-current="false"></button></div></div>
 
                         <div class="mb-4">
                             <h3 class="font-playfair text-2xl text-espresso leading-tight mb-3 md:min-h-[3.6rem] flex items-end">Whitening &amp; Brightening Cream</h3>
@@ -1514,8 +1703,8 @@
                 <!-- HAIR OIL -->
                 <article id="crown" class="grid grid-cols-12 line-b relative">
                     <div class="col-span-6 line-r bg-espresso">
-                        <div class="sticky top-[84px] h-[calc(100svh-84px)] w-full" data-gallery="stack" role="region" aria-roledescription="carousel" aria-label="Elora Herbal Hair Oil photos"><div class="pg-stage relative h-full overflow-hidden"><div class="pg-stack absolute inset-0"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Herbal Hair Oil Flatlay" data-src="hair-oil-800.webp" data-srcset="hair-oil-800.webp 800w, hair-oil-1400.webp 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">8-Hour Gentle Infusion</span><span class="font-playfair italic text-gold text-lg">14 Whole Herbs &amp; 6 Cold-Pressed Oils</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Paraben &amp; Mineral-Oil Free</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 42%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Pouring Elora Herbal Hair Oil into the palm of a hand" data-src="oil-pour-800.jpg" data-srcset="oil-pour-800.jpg 800w, oil-pour-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">100% Herbal</span><span class="font-playfair italic text-gold text-lg">Argan, Jojoba, Pumpkin Seed &amp; Almond</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Paraben &amp; Mineral-Oil Free</span></div></div></div><div class="absolute z-10 pointer-events-none inset-x-0 top-0 p-8 bg-gradient-to-b from-espresso/75 to-transparent flex justify-between items-center text-[11px] uppercase tracking-[0.28em] text-cream/90 font-bold">
-                                <span>01 // HERBAL HAIR OIL</span>
+                        <div class="sticky top-[84px] h-[calc(100svh-84px)] w-full" data-gallery="stack" role="region" aria-roledescription="carousel" aria-label="Elora Herbal Hair Oil photos"><div class="pg-stage relative h-full overflow-hidden"><div class="pg-stack absolute inset-0"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Herbal Hair Oil Flatlay" data-src="hair-oil-800.webp?v=2" data-srcset="hair-oil-800.webp?v=2 800w, hair-oil-1400.webp?v=2 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">8-Hour Gentle Infusion</span><span class="font-playfair italic text-gold text-lg">14 Whole Herbs &amp; 6 Cold-Pressed Oils</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Paraben &amp; Mineral-Oil Free</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 42%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Pouring Elora Herbal Hair Oil into the palm of a hand" data-src="oil-pour-800.jpg" data-srcset="oil-pour-800.jpg 800w, oil-pour-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">100% Herbal</span><span class="font-playfair italic text-gold text-lg">Argan, Jojoba, Pumpkin Seed &amp; Almond</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Paraben &amp; Mineral-Oil Free</span></div></div></div><div class="absolute z-10 pointer-events-none inset-x-0 top-0 p-8 bg-gradient-to-b from-espresso/75 to-transparent flex justify-between items-center text-[11px] uppercase tracking-[0.28em] text-cream/90 font-bold">
+                                <span>HERBAL HAIR OIL</span>
                                 <span>200 ML (6.76 FL. OZ.)</span>
                             </div><button type="button" data-pg-prev aria-label="Previous photo" class="pg-arrow pg-prev"><i class="ic-w text-xs" aria-hidden="true"><svg class="ic" viewBox="0 0 320 512" width="0.625em" height="1em" focusable="false"><use href="#ic-chevron-left"/></svg></i></button><button type="button" data-pg-next aria-label="Next photo" class="pg-arrow pg-next"><i class="ic-w text-xs" aria-hidden="true"><svg class="ic" viewBox="0 0 320 512" width="0.625em" height="1em" focusable="false"><use href="#ic-chevron-right"/></svg></i></button><div class="pg-dots pg-dots-d" role="group" aria-label="Choose photo"><button type="button" class="pg-dot" data-pg-go="0" aria-label="Show photo 1 of 2: Bottle" aria-current="true"></button><button type="button" class="pg-dot" data-pg-go="1" aria-label="Show photo 2 of 2: The pour" aria-current="false"></button></div></div></div>
                     </div>
@@ -1559,11 +1748,11 @@
                             <div class="border-t border-l border-r border-espresso/15 text-xs">
                                 <div class="grid grid-cols-12 line-b py-4 px-4 bg-cream/60">
                                     <span class="col-span-4 uppercase tracking-[0.18em] text-[11px] font-bold text-espresso/60">14 Whole Herbs</span>
-                                    <span class="col-span-8 font-medium text-espresso">Enriched with Amla, Reetha, Shikakai, Balchar, Ratanjot, Rosemary Leaves, Black Cumin, Methi Dana, Alsi, Nagar Motha &amp; Poppy Seeds.</span>
+                                    <span class="col-span-8 font-medium text-espresso">Enriched with Amla, Reetha, Shikakai, Balchar, Ratanjot, Rosemary Leaves, Black Cumin, Methi Dana, Alsi, Nagar Motha, Poppy Seeds, Aloe Vera, Hibiscus &amp; Bhringraj.</span>
                                 </div>
                                 <div class="grid grid-cols-12 line-b py-4 px-4">
                                     <span class="col-span-4 uppercase tracking-[0.18em] text-[11px] font-bold text-espresso/60">6 Cold-Pressed Oils</span>
-                                    <span class="col-span-8 font-medium text-espresso">Argan Oil, Jojoba Oil, Pumpkin Seed Oil &amp; Sweet Almond Oil extracted without high heat.</span>
+                                    <span class="col-span-8 font-medium text-espresso">Argan Oil, Jojoba Oil, Pumpkin Seed Oil, Sweet Almond Oil, Coconut Oil &amp; Sesame Oil extracted without high heat.</span>
                                 </div>
                                 <div class="grid grid-cols-12 line-b py-4 px-4 bg-cream/60">
                                     <span class="col-span-4 uppercase tracking-[0.18em] text-[11px] font-bold text-espresso/60">8-Hour Infusion</span>
@@ -1605,7 +1794,7 @@
                                     <div class="acc-body">
                                         <div class="overflow-hidden">
                                             <p class="text-xs text-espresso/75 leading-relaxed pb-4 pr-4">
-                                                Commercial hair oils boil herbs rapidly at high temperatures, scorching the essential vitamins and antioxidants. Our 8-hour low-temperature infusion gently draws natural nutrients out of the roots and seeds into cold-pressed Argan, Jojoba, Almond, and Pumpkin Seed oils.
+                                                Commercial hair oils boil herbs rapidly at high temperatures, scorching the essential vitamins and antioxidants. Our 8-hour low-temperature infusion gently draws natural nutrients out of the roots and seeds into cold-pressed Argan, Jojoba, Almond, Pumpkin Seed, Coconut, and Sesame oils.
                                             </p>
                                         </div>
                                     </div>
@@ -1712,8 +1901,8 @@
                     </div>
 
                     <div class="col-span-6 bg-espresso">
-                        <div class="sticky top-[84px] h-[calc(100svh-84px)] w-full" data-gallery="stack" role="region" aria-roledescription="carousel" aria-label="Whitening &amp; Brightening Cream photos"><div class="pg-stage relative h-full overflow-hidden"><div class="pg-stack absolute inset-0"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Whitening and Brightening Cream 20g on Travertine" data-src="brightening-cream-800.webp" data-srcset="brightening-cream-800.webp 800w, brightening-cream-1400.webp 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">Sun Protection • SPF 50</span><span class="font-playfair italic text-gold text-lg">24K Gold &amp; Vitamin C • All Skin Types</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Small-Batch Purity</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 55%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="A woman smoothing Elora Whitening and Brightening Cream onto her cheek" data-src="cream-ritual-800.jpg" data-srcset="cream-ritual-800.jpg 800w, cream-ritual-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">Morning &amp; Evening Routine</span><span class="font-playfair italic text-gold text-lg">Gentle for All Skin Types</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Small-Batch Purity</span></div></div></div><div class="absolute z-10 pointer-events-none inset-x-0 top-0 p-8 bg-gradient-to-b from-espresso/75 to-transparent flex justify-between items-center text-[11px] uppercase tracking-[0.28em] text-cream/90 font-bold">
-                                <span>02 // BRIGHTENING FACE CREAM</span>
+                        <div class="sticky top-[84px] h-[calc(100svh-84px)] w-full" data-gallery="stack" role="region" aria-roledescription="carousel" aria-label="Whitening &amp; Brightening Cream photos"><div class="pg-stage relative h-full overflow-hidden"><div class="pg-stack absolute inset-0"><div class="pg-slide on" role="group" aria-roledescription="slide" aria-label="1 of 2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="Elora Whitening and Brightening Cream 20g on Travertine" data-src="brightening-cream-800.webp?v=2" data-srcset="brightening-cream-800.webp?v=2 800w, brightening-cream-1400.webp?v=2 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1738"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">Sun Protection • SPF 50</span><span class="font-playfair italic text-gold text-lg">24K Gold &amp; Vitamin C • All Skin Types</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Small-Batch Purity</span></div></div><div class="pg-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" style="--op:center 55%"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" alt="A woman smoothing Elora Whitening and Brightening Cream onto her cheek" data-src="cream-ritual-800.jpg" data-srcset="cream-ritual-800.jpg 800w, cream-ritual-1400.jpg 1400w" sizes="(min-width:1700px) 850px, (min-width:768px) 50vw, 100vw" width="1400" height="1875"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-espresso/85 via-espresso/40 to-transparent flex justify-between items-end gap-6 text-cream pr-28"><div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 block mb-0.5">Morning &amp; Evening Routine</span><span class="font-playfair italic text-gold text-lg">Gentle for All Skin Types</span></div><span class="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-semibold shrink-0 text-right">Small-Batch Purity</span></div></div></div><div class="absolute z-10 pointer-events-none inset-x-0 top-0 p-8 bg-gradient-to-b from-espresso/75 to-transparent flex justify-between items-center text-[11px] uppercase tracking-[0.28em] text-cream/90 font-bold">
+                                <span>BRIGHTENING FACE CREAM</span>
                                 <span>20 G (0.71 OZ.)</span>
                             </div><button type="button" data-pg-prev aria-label="Previous photo" class="pg-arrow pg-prev"><i class="ic-w text-xs" aria-hidden="true"><svg class="ic" viewBox="0 0 320 512" width="0.625em" height="1em" focusable="false"><use href="#ic-chevron-left"/></svg></i></button><button type="button" data-pg-next aria-label="Next photo" class="pg-arrow pg-next"><i class="ic-w text-xs" aria-hidden="true"><svg class="ic" viewBox="0 0 320 512" width="0.625em" height="1em" focusable="false"><use href="#ic-chevron-right"/></svg></i></button><div class="pg-dots pg-dots-d" role="group" aria-label="Choose photo"><button type="button" class="pg-dot" data-pg-go="0" aria-label="Show photo 1 of 2: Jar &amp; box" aria-current="true"></button><button type="button" class="pg-dot" data-pg-go="1" aria-label="Show photo 2 of 2: Daily ritual" aria-current="false"></button></div></div></div>
                     </div>
@@ -1726,8 +1915,8 @@
                     
                     <div class="flex items-center gap-3.5 sm:gap-6 text-left">
                         <div class="flex items-center -space-x-3.5 sm:-space-x-5 shrink-0">
-                            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="hair-oil-thumb.webp" width="240" height="298" alt="Elora Hair Oil" class="w-14 h-16 sm:w-24 sm:h-28 object-cover rounded-xl border-2 border-cream shadow-md -rotate-3">
-                            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="brightening-cream-thumb.webp" width="240" height="298" alt="Elora Brightening Cream" class="w-14 h-16 sm:w-24 sm:h-28 object-cover rounded-xl border-2 border-cream shadow-md rotate-3 relative z-10">
+                            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="hair-oil-thumb.webp?v=2" width="240" height="298" alt="Elora Hair Oil" class="w-14 h-16 sm:w-24 sm:h-28 object-cover rounded-xl border-2 border-cream shadow-md -rotate-3">
+                            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="brightening-cream-thumb.webp?v=2" width="240" height="298" alt="Elora Brightening Cream" class="w-14 h-16 sm:w-24 sm:h-28 object-cover rounded-xl border-2 border-cream shadow-md rotate-3 relative z-10">
                         </div>
                         <div>
                             <span class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-gold/20 border border-gold/40 text-[11px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-espresso font-bold mb-1 sm:mb-2 bundle-pill">
@@ -1868,36 +2057,36 @@
                         <div class="space-y-6">
                             <div>
                                 <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[11px] uppercase tracking-[0.25em] text-espresso/50 font-bold">01 // Whole Infused Botanicals (8-Hr Maceration)</span>
+                                    <span class="text-[11px] uppercase tracking-[0.25em] text-espresso/50 font-bold">Whole Infused Botanicals (8-Hr Maceration)</span>
                                     <span class="text-[11px] uppercase tracking-[0.2em] text-gold font-semibold">Hover or Tap to Explore</span>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onmouseenter="if(canHover()) showIngredient(0)" onclick="showIngredient(0)" data-idx="0" class="ing-pill bg-espresso text-cream px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Amla</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(1)" onclick="showIngredient(1)" data-idx="1" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Reetha</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(2)" onclick="showIngredient(2)" data-idx="2" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Shikakai</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(3)" onclick="showIngredient(3)" data-idx="3" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Balchar</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(4)" onclick="showIngredient(4)" data-idx="4" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Ratanjot</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(5)" onclick="showIngredient(5)" data-idx="5" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Rosemary Leaves</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(6)" onclick="showIngredient(6)" data-idx="6" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Black Cumin</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(7)" onclick="showIngredient(7)" data-idx="7" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Methi Dana</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(8)" onclick="showIngredient(8)" data-idx="8" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Alsi</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(9)" onclick="showIngredient(9)" data-idx="9" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Nagar Motha</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(10)" onclick="showIngredient(10)" data-idx="10" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Poppy Seeds</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(11)" onclick="showIngredient(11)" data-idx="11" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Aloe Vera</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(12)" onclick="showIngredient(12)" data-idx="12" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Hibiscus</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(13)" onclick="showIngredient(13)" data-idx="13" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Bhringraj</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(0)" onclick="showIngredient(0)" data-idx="0" class="ing-pill bg-espresso text-cream px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Amla</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(1)" onclick="showIngredient(1)" data-idx="1" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Reetha</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(2)" onclick="showIngredient(2)" data-idx="2" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Shikakai</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(3)" onclick="showIngredient(3)" data-idx="3" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Balchar</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(4)" onclick="showIngredient(4)" data-idx="4" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Ratanjot</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(5)" onclick="showIngredient(5)" data-idx="5" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Rosemary Leaves</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(6)" onclick="showIngredient(6)" data-idx="6" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Black Cumin</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(7)" onclick="showIngredient(7)" data-idx="7" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Methi Dana</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(8)" onclick="showIngredient(8)" data-idx="8" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Alsi</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(9)" onclick="showIngredient(9)" data-idx="9" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Nagar Motha</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(10)" onclick="showIngredient(10)" data-idx="10" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Poppy Seeds</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(11)" onclick="showIngredient(11)" data-idx="11" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Aloe Vera</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(12)" onclick="showIngredient(12)" data-idx="12" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Hibiscus</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(13)" onclick="showIngredient(13)" data-idx="13" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Bhringraj</button>
                                 </div>
                             </div>
 
                             <div class="pt-4 line-t">
-                                <span class="text-[11px] uppercase tracking-[0.25em] text-espresso/50 font-bold block mb-3">02 // Unrefined Cold-Pressed Carrier Oils</span>
+                                <span class="text-[11px] uppercase tracking-[0.25em] text-espresso/50 font-bold block mb-3">Unrefined Cold-Pressed Carrier Oils</span>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onmouseenter="if(canHover()) showIngredient(14)" onclick="showIngredient(14)" data-idx="14" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Argan Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(15)" onclick="showIngredient(15)" data-idx="15" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Jojoba Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(16)" onclick="showIngredient(16)" data-idx="16" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Pumpkin Seed Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(17)" onclick="showIngredient(17)" data-idx="17" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Almond Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(18)" onclick="showIngredient(18)" data-idx="18" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Coconut Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(19)" onclick="showIngredient(19)" data-idx="19" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Sesame Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(14)" onclick="showIngredient(14)" data-idx="14" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Argan Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(15)" onclick="showIngredient(15)" data-idx="15" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Jojoba Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(16)" onclick="showIngredient(16)" data-idx="16" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Pumpkin Seed Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(17)" onclick="showIngredient(17)" data-idx="17" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Almond Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(18)" onclick="showIngredient(18)" data-idx="18" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Coconut Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(19)" onclick="showIngredient(19)" data-idx="19" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Sesame Oil</button>
                                 </div>
                             </div>
                         </div>
@@ -1932,7 +2121,7 @@
                                     </button>
                                 </div>
 
-                                <div class="absolute bottom-2.5 sm:bottom-3 left-2.5 sm:left-3 right-2.5 sm:right-3 flex justify-between items-end text-cream z-10 pointer-events-none gap-2">
+                                <div class="lens-foot absolute bottom-2.5 sm:bottom-3 left-2.5 sm:left-3 right-2.5 sm:right-3 flex justify-between items-end text-cream z-10 pointer-events-none gap-2">
                                     <span id="ing-latin" class="font-playfair italic text-gold text-[11px] sm:text-sm drop-shadow leading-tight">Indian Gooseberry (Amla)</span>
                                     <span id="ing-part" class="text-[length:9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-cream/85 font-semibold drop-shadow shrink-0">Whole Dried Fruit</span>
                                 </div>
@@ -2008,7 +2197,7 @@
                         <span class="text-[11px] sm:text-[11px] uppercase tracking-[0.3em] text-gold font-bold block mb-1">What Our Customers Say</span>
                         <h3 class="font-playfair text-xl sm:text-4xl text-espresso">Real People. Real Results.</h3>
                     </div>
-                    <span class="text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-espresso/60 font-bold">
+                    <span class="swipe-hint text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-espresso/60 font-bold">
                         <span class="md:hidden">Swipe &rarr;</span>
                         <span class="hidden md:inline">Customer Reviews</span>
                     </span>
@@ -2197,7 +2386,7 @@
             <div class="reveal">
                 <h2 class="font-playfair text-3xl sm:text-5xl mb-3">Ready to try <span class="italic text-gold">Elora</span>?</h2>
                 <p class="text-cream/75 text-sm mb-7 max-w-lg mx-auto">Start with our signature 8-hour infused Herbal Hair Oil — Cash on Delivery nationwide.</p>
-                <div class="flex flex-wrap justify-center gap-3.5">
+                <div class="cta-row flex flex-wrap justify-center gap-3.5">
                     <button onclick="addToBag('oil', this)" class="bg-gold text-espresso hover:bg-cream transition-colors rounded-full px-8 py-4 text-[11px] uppercase tracking-[0.2em] font-bold shadow-lg"><span class="js-add-label">Order Herbal Hair Oil — <span data-elora="price:oil">Rs. 1,850</span></span></button>
                     <a href="https://wa.me/923332952456" target="_blank" rel="noopener noreferrer" class="border border-cream/40 hover:border-gold hover:text-gold rounded-full px-8 py-4 text-[11px] uppercase tracking-[0.2em] font-bold no-underline">Ask a question on WhatsApp</a>
                 </div>
@@ -2223,13 +2412,13 @@
                 <!-- WhatsApp Concierge -->
                 <div class="text-center">
                     <span class="text-[11px] uppercase tracking-[0.28em] text-cream/40 block mb-2">WhatsApp Concierge</span>
-                    <a href="https://wa.me/923332952456" target="_blank" rel="noopener noreferrer" class="text-sm text-cream hover:text-gold transition-colors tracking-[0.2em] font-medium no-underline inline-flex items-center gap-2.5">
+                    <a href="https://wa.me/923332952456" target="_blank" rel="noopener noreferrer" class="contact-phone text-sm text-cream hover:text-gold transition-colors tracking-[0.2em] font-medium no-underline inline-flex items-center gap-2.5">
                         <i class="ic-w text-gold text-lg" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-whatsapp"/></svg></i> <span data-elora="phone">+92 333 2952456</span>
                     </a>
                 </div>
 
                 <!-- Social Icons -->
-                <div class="flex items-center justify-center md:justify-end gap-6">
+                <div class="social-links flex items-center justify-center md:justify-end gap-6">
                     <a href="https://www.instagram.com/elorabeautybyrabi?mdxt=MTludmo0MXFrbXNuOQ==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="text-cream/60 hover:text-gold transition-colors text-xl no-underline"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-instagram"/></svg></i></a>
                     <a href="https://www.facebook.com/profile.php?id=61595889053274" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="text-cream/60 hover:text-gold transition-colors text-xl no-underline"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 320 512" width="0.625em" height="1em" focusable="false"><use href="#ic-facebook-f"/></svg></i></a>
                     <a href="https://www.tiktok.com/@rabi.khan0021?lang=en-GB" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="text-cream/60 hover:text-gold transition-colors text-xl no-underline"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 448 512" width="0.875em" height="1em" focusable="false"><use href="#ic-tiktok"/></svg></i></a>
@@ -2241,7 +2430,7 @@
                 <a href="returns.html">Returns &amp; exchanges</a>
                 <a href="terms.html">Terms</a>
             </nav>
-            <div class="pt-6 text-center text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.25em] text-cream/35">
+            <div class="copyright pt-6 text-center text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.25em] text-cream/35">
                 &copy; 2026 Elora Beauty by Rabi. Handcrafted in Pakistan. All rights reserved.
             </div>
         </div>
@@ -2275,7 +2464,10 @@
         const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         // 0. Unified Social Media Ad Tracking Helper (Meta Pixel + TikTok Pixel)
+        // Preview links (xxxx.eloratest.pages.dev) are test copies: their orders aren't real, so they send no ad events
+        const IS_PREVIEW_COPY = /\.eloratest\.pages\.dev$/.test(location.hostname);
         function trackAdEvent(eventName, payload = {}) {
+            if (IS_PREVIEW_COPY) return;
             try {
                 if (typeof window.fbq === 'function') {
                     window.fbq('track', eventName, payload);
@@ -2942,7 +3134,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             imgEl.style.transform = item.zoom;
             imgEl.alt = item.name + ' specimen';
 
-            document.getElementById('ing-type').textContent = item.type;
+            document.getElementById('ing-type').innerHTML = item.type.replace('COLD-PRESSED ', '<span class="type-long">COLD-PRESSED </span>');
             document.getElementById('ing-name').textContent = item.name;
             document.getElementById('ing-latin').textContent = item.latin;
             document.getElementById('ing-part').textContent = item.part;
@@ -3034,8 +3226,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
 
         // 7. Slide-Out WhatsApp Ritual Bag Logic (prices and delivery fees come from the shop settings + Smart Isb/Rwp Typo Matcher)
         const products = {
-            oil: { id: 'elora-hair-oil-200ml', name: 'Elora Herbal Hair Oil', meta: '200 ml (6.76 fl. oz.)', price: SETTINGS.oilPrice, img: 'hair-oil-thumb.webp' },
-            cream: { id: 'elora-brightening-cream-20g', name: 'Whitening & Brightening Cream', meta: '20 g (0.71 oz.) • SPF 50', price: SETTINGS.creamPrice, img: 'brightening-cream-thumb.webp' }
+            oil: { id: 'elora-hair-oil-200ml', name: 'Elora Herbal Hair Oil', meta: '200 ml (6.76 fl. oz.)', price: SETTINGS.oilPrice, img: 'hair-oil-thumb.webp?v=2' },
+            cream: { id: 'elora-brightening-cream-20g', name: 'Whitening & Brightening Cream', meta: '20 g (0.71 oz.) • SPF 50', price: SETTINGS.creamPrice, img: 'brightening-cream-thumb.webp?v=2' }
         };
 
         const BUNDLE_DISCOUNT_PER_PAIR = SETTINGS.bundleDiscount;
@@ -3139,10 +3331,9 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
                 const el = document.getElementById(id);
                 if (el) {
                     el.value = '';
-                    el.classList.remove('ring-2', 'ring-red-600', 'border-red-600');
+                    setFieldError(id, '');
                 }
             });
-            document.getElementById('f-err')?.classList.add('hidden');
             syncClearCustomerBtn();
             updateDeliveryDisplay();
         }
@@ -3176,9 +3367,42 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             }
         });
 
+        // Each delivery field shows its own problem underneath, in red, with the field outlined; the city's fee line makes way for its error
+        const BAG_ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        const BAG_ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>';
+        function setBagMessage(el, icon, text) {
+            el.innerHTML = icon ? icon + '<span></span>' : '<span></span>';
+            el.lastChild.textContent = text;
+        }
+        function setFieldError(id, msg) {
+            const el = document.getElementById(id);
+            const m = document.getElementById(id + '-err');
+            if (!el) return;
+            ['ring-2', 'ring-red-600', 'border-red-600'].forEach(c => el.classList.toggle(c, !!msg));
+            if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+            if (m) {
+                if (msg) setBagMessage(m, BAG_ICON_ERR, msg); else m.textContent = '';
+                m.classList.toggle('hidden', !msg);
+            }
+            if (id === 'f-city') {
+                if (msg) { document.getElementById('bag-city-note')?.classList.add('hidden'); el.classList.remove('bag-input-ok'); }
+                else updateDeliveryDisplay();
+            }
+        }
+        // Says what is wrong with a mobile number, or '' when it is fine
+        function phoneProblem(raw) {
+            if (isValidPakistaniMobile(raw)) return '';
+            const eg = 'like 0333\u00a01234567.';
+            let d = String(raw).replace(/\D/g, '');
+            if (!d) return `Enter your mobile number, ${eg}`;
+            if (d.startsWith('0092')) d = d.slice(4); else if (d.startsWith('92')) d = d.slice(2);
+            if (!d.startsWith('0')) d = '0' + d;
+            if (d.length < 11) return `This number is too short. Enter 11 digits, ${eg}`;
+            if (d.length > 11) return `This number is too long. Enter 11 digits, ${eg}`;
+            return `Enter a mobile number that starts with 03, ${eg}`;
+        }
         function clearFieldError(inputEl) {
-            inputEl.classList.remove('ring-2', 'ring-red-600', 'border-red-600');
-            document.getElementById('f-err').classList.add('hidden');
+            if (inputEl.getAttribute('aria-invalid') === 'true') setFieldError(inputEl.id, '');
             syncClearCustomerBtn();
         }
 
@@ -3407,7 +3631,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
         if (totalLabelEl) totalLabelEl.textContent = 'Total';
         totalEl.textContent = 'Rs. 0';
         noteEl?.classList.add('hidden');
-        if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Checkout';
+        if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Place order on WhatsApp';
         return;
     }
 
@@ -3417,8 +3641,27 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     const grand = finalTotal + deliv.fee;
 
     if (feeValueEl) feeValueEl.textContent = deliv.label;
+    // The delivery row at the top follows the city; under City, a green confirmation appears once a city is entered
+    const cityEl = document.getElementById('f-city');
+    const cityNote = document.getElementById('bag-city-note');
+    const typed = cityVal.trim();
+    const fee = `Rs.\u00a0${fmt(deliv.fee)}`;
+    const cityKey = typed.toLowerCase().replace(/[^a-z]/g, '');
+    const twinName = /twincit/.test(cityKey) ? 'Islamabad / Rawalpindi' : (/^r|pindi|rwp|rwl|rawal/.test(cityKey) ? 'Rawalpindi' : 'Islamabad');
+    if (rateRowEl) rateRowEl.textContent = `${fee} ${deliv.isTwin ? twinName : 'nationwide'}`;
+    if (cityEl && cityNote) {
+        const confirmed = !!typed && document.activeElement !== cityEl;
+        const errShowing = !document.getElementById('f-city-err')?.classList.contains('hidden');
+        cityNote.className = 'bag-msg bag-msg-ok' + (confirmed && !errShowing ? '' : ' hidden');
+        if (confirmed) {
+            const shown = typed.replace(/\b\w/g, ch => ch.toUpperCase());
+            setBagMessage(cityNote, BAG_ICON_OK, `Delivery to ${shown} is ${fee}, in 2\u2060–\u20605\u00a0days.`);
+        } else {
+            cityNote.textContent = '';
+        }
+        cityEl.classList.toggle('bag-input-ok', confirmed && !errShowing);
+    }
     // Short form beside the shipping time, which already says cash on delivery
-    if (rateRowEl) rateRowEl.textContent = `Rs. ${deliv.fee.toLocaleString('en-US')} · ${deliv.isTwin ? 'Islamabad / Rawalpindi' : 'Nationwide'}`;
 
     if (totalLabelEl) totalLabelEl.textContent = 'Total';
     totalEl.textContent = `Rs. ${grand.toLocaleString('en-US')}`;
@@ -3440,12 +3683,12 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     // Live total on the Checkout button (kept as "Opening WhatsApp…" while a send is in progress)
     // The saving when the bundle applies, otherwise what the total includes
     if (noteEl) {
-        noteEl.textContent = bundlePairs > 0 ? `You save Rs.\u00a0${totalDiscount.toLocaleString('en-US')}` : `Incl. Rs.\u00a0${deliv.fee.toLocaleString('en-US')} delivery`;
-        noteEl.style.color = bundlePairs > 0 ? '#0f7a3f' : 'rgba(22,19,17,.6)';
+        noteEl.textContent = bundlePairs > 0 ? `You save Rs.\u00a0${totalDiscount.toLocaleString('en-US')}` : `Includes Rs.\u00a0${deliv.fee.toLocaleString('en-US')} delivery`;
+        noteEl.style.color = bundlePairs > 0 ? '#0f7a3f' : '#6b6661';
         noteEl.classList.remove('hidden');
     }
-    // The total card carries the amount, so the button just says Checkout
-    if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Checkout';
+    // The total card carries the amount, so the button only says what it does
+    if (ckLabel && !window._eloraSending) ckLabel.textContent = 'Place order on WhatsApp';
 }
         // Opens or closes the price breakdown in the Total card
         function toggleBagBreakdown() {
@@ -3454,7 +3697,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             if (!btn || !box) return;
             const open = btn.getAttribute('aria-expanded') !== 'true';
             btn.setAttribute('aria-expanded', String(open));
-            btn.setAttribute('aria-label', open ? 'Hide price breakdown' : 'Show price breakdown');
+            btn.textContent = open ? 'Hide breakdown' : 'See breakdown';
             box.classList.toggle('hidden', !open);
         }
         // Close the breakdown when a delivery field is tapped, so the form (and the phone keyboard) get the room back
@@ -3494,6 +3737,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             const savedEl = document.getElementById('bag-saved');
 
             const { count, bundlePairs, totalDiscount } = getBagTotals();
+            const headCount = document.getElementById('bag-head-count');
+            if (headCount) headCount.textContent = count ? (count === 1 ? '1 item' : `${count} items`) : '';
             confirmBtn.disabled = !count;
             confirmBtn.classList.toggle('opacity-40', !count);
             confirmBtn.classList.toggle('cursor-not-allowed', !count);
@@ -3559,21 +3804,20 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
                 if (bag[k] > 0) {
                     const p = products[k];
                     const sub = p.price * bag[k];
+                    const size = k === 'oil' ? '200 ml' : '20 g';
                     html += `
-                        <div class="flex gap-4 pb-6 line-b items-center">
-                            <img loading="lazy" decoding="async" src="${p.img}" width="80" height="96" alt="${p.name}" class="w-20 h-24 object-cover rounded-xl bg-sand shrink-0">
-                            <div class="grow">
-                                <h4 class="font-playfair text-lg text-espresso">${p.name}</h4>
-                                <span class="text-[11px] uppercase tracking-[0.16em] text-espresso/50 block mb-3">${p.meta}</span>
-                                <div class="flex items-center justify-between">
-                                    <div class="inline-flex items-center border border-espresso/20 rounded-full px-2.5 py-1 gap-3">
-                                        <button onclick="adjustQty('${k}', -1)" aria-label="Decrease quantity" class="w-8 h-8 text-base hover:text-gold font-bold">-</button>
-                                        <span class="text-xs font-bold">${bag[k]}</span>
-                                        <button onclick="adjustQty('${k}', 1)" aria-label="Increase quantity" class="w-8 h-8 text-base hover:text-gold font-bold">+</button>
-                                    </div>
-                                    <span class="font-playfair font-bold text-lg">Rs. ${sub.toLocaleString('en-US')}</span>
+                        <div class="bag-line">
+                            <img loading="lazy" decoding="async" src="${p.img}" width="64" height="76" alt="" class="bag-line-img">
+                            <div class="min-w-0">
+                                <h4 class="bag-line-name">${p.name}</h4>
+                                <span class="bag-line-meta">${size}</span>
+                                <div class="bag-qty">
+                                    <button type="button" onclick="adjustQty('${k}', -1)" aria-label="Remove one ${p.name}">−</button>
+                                    <span aria-label="Quantity ${bag[k]}">${bag[k]}</span>
+                                    <button type="button" onclick="adjustQty('${k}', 1)" aria-label="Add one more ${p.name}">+</button>
                                 </div>
                             </div>
+                            <span class="bag-line-price">Rs.&nbsp;${sub.toLocaleString('en-US')}</span>
                         </div>
                     `;
                 }
@@ -3716,35 +3960,23 @@ function isValidPakistaniMobile(raw) { return normalizePkMobile(raw) !== null; }
         function dispatchWhatsApp() {
             if (!(bag.oil + bag.cream)) return;
             const g = id => document.getElementById(id).value.trim();
-            const err = document.getElementById('f-err');
             const name = g('f-name'), phone = g('f-phone'), city = g('f-city'), addr = g('f-addr');
 			const phoneClean = normalizePkMobile(phone) || phone;
 
-            ['f-name', 'f-phone', 'f-city', 'f-addr'].forEach(id => {
-                document.getElementById(id).classList.remove('ring-2', 'ring-red-600', 'border-red-600');
-            });
-
-            let badId = null, badMsg = '';
-            if (!name) {
-                badId = 'f-name'; badMsg = 'Please enter your full name.';
-            } else if (!isValidPakistaniMobile(phone)) {
-                badId = 'f-phone'; badMsg = 'Please enter a valid Pakistani mobile number (e.g. 0333 1234567).';
-            } else if (!city) {
-                badId = 'f-city'; badMsg = 'Please enter your delivery city.';
-            } else if (!addr) {
-                badId = 'f-addr'; badMsg = 'Please enter your complete delivery address.';
-            }
-
-            if (badId) {
-                err.textContent = badMsg;
-                err.classList.remove('hidden');
-                const badEl = document.getElementById(badId);
-                badEl.classList.add('ring-2', 'ring-red-600', 'border-red-600');
-                badEl.focus();
+            const problems = {
+                'f-name': name ? '' : 'Enter your full name.',
+                'f-phone': phoneProblem(phone),
+                'f-city': city ? '' : 'Enter your city.',
+                'f-addr': addr ? '' : 'Enter your address so the courier can find you.'
+            };
+            const fieldIds = ['f-name', 'f-phone', 'f-city', 'f-addr'];
+            fieldIds.forEach(id => setFieldError(id, problems[id]));
+            const firstBad = fieldIds.find(id => problems[id]);
+            if (firstBad) {
+                document.getElementById(firstBad).focus();
+                updateDeliveryDisplay();
                 return;
             }
-
-            err.classList.add('hidden');
             try { localStorage.setItem('elora_cust', JSON.stringify({ name, phone: phoneClean, city, addr })); } catch (e) {}
             syncClearCustomerBtn();
             updateDeliveryDisplay();
