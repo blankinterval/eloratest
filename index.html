@@ -610,6 +610,10 @@
             height: 100vh;
             height: 100dvh;
         }
+        /* The bag casts its shadow only while it is open. Closed, it waits just off the right edge, and the shadow
+           used to turn that edge of the page grey. The shadow stays until the bag has finished sliding out. */
+        #bag-drawer { transition-property: transform, box-shadow; transition-duration: 0.5s, 0s; }
+        #bag-drawer.translate-x-full { box-shadow: none; transition-delay: 0s, 0.5s; }
 
         /* Pill Hover Transitions */
         .glass-pill {
