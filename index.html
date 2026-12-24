@@ -128,6 +128,9 @@
         #bag-drawer .bag-msg svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
         #bag-drawer .bag-msg-err { color: #b42318; }
         #bag-drawer .bag-msg-ok { color: #0f7a3f; }
+        #bag-drawer .bag-cod-short { display: none; }
+        @media (max-width: 389px) { #bag-drawer .bag-ship-row { letter-spacing: 0.05em; } }
+        @media (max-width: 359px) { #bag-drawer .bag-cod-long { display: none; } #bag-drawer .bag-cod-short { display: inline; } }
         #bag-drawer .bag-input.bag-input-ok { border-color: #0f7a3f; }
         #bag-drawer .bag-label { display: block; margin-bottom: 6px; font-size: 10.5px; line-height: 1.3; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(22,19,17,.7); }
         #bag-drawer .bag-label span { font-weight: 500; letter-spacing: 0; text-transform: none; color: #6b6661; font-size: 12px; }
@@ -1125,6 +1128,12 @@
             <div>
                 <!-- Delivery Details Section (Hidden when bag is empty; scrolls naturally above mobile keyboard) -->
                 <div id="bag-form-section" class="p-5 sm:px-8 sm:py-6 bg-cream/60 line-t space-y-3">
+                    <div class="bag-ship-row pb-3 line-b text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em]">
+                        <div class="flex justify-between items-baseline gap-3 text-espresso/60">
+                            <span class="min-w-0"><span class="bag-cod-long">Cash on delivery</span><span class="bag-cod-short">COD</span> · 2–5&nbsp;days</span>
+                            <span id="bag-delivery-rate" class="font-semibold text-espresso text-right shrink-0">Rs.&nbsp;250 nationwide</span>
+                        </div>
+                    </div>
                     <div class="space-y-2.5 pt-1">
                         <div class="flex items-center justify-between" style="margin-bottom:6px">
                             <p class="text-[11px] uppercase tracking-[0.16em] font-bold text-espresso/70">Delivery details</p>
@@ -1145,7 +1154,7 @@
                         <div>
                             <label for="f-city" class="bag-label">City</label>
                             <input id="f-city" oninput="clearFieldError(this); updateDeliveryDisplay()" onfocus="updateDeliveryDisplay()" onblur="updateDeliveryDisplay()" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="e.g. Islamabad, Lahore, Karachi" aria-describedby="bag-city-note f-city-err" class="bag-input w-full bg-travertine border border-espresso/20 rounded-lg px-3 py-2.5 transition-shadow">
-                            <p id="bag-city-note" class="bag-msg">Nationwide delivery Rs. 250</p>
+                            <p id="bag-city-note" class="bag-msg hidden" aria-live="polite"></p>
                             <p id="f-city-err" class="bag-msg bag-msg-err hidden"></p>
                         </div>
                         <div>
@@ -3222,8 +3231,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
                 m.classList.toggle('hidden', !msg);
             }
             if (id === 'f-city') {
-                document.getElementById('bag-city-note')?.classList.toggle('hidden', !!msg);
-                if (msg) el.classList.remove('bag-input-ok');
+                if (msg) { document.getElementById('bag-city-note')?.classList.add('hidden'); el.classList.remove('bag-input-ok'); }
+                else updateDeliveryDisplay();
             }
         }
         // Says what is wrong with a mobile number, or '' when it is fine
@@ -3478,25 +3487,27 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
     const grand = finalTotal + deliv.fee;
 
     if (feeValueEl) feeValueEl.textContent = deliv.label;
-    // The line under City: the fee while typing, then a green confirmation once the city is entered
+    // The delivery row at the top follows the city; under City, a green confirmation appears once a city is entered
     const cityEl = document.getElementById('f-city');
     const cityNote = document.getElementById('bag-city-note');
+    const typed = cityVal.trim();
+    const fee = `Rs.\u00a0${fmt(deliv.fee)}`;
+    const cityKey = typed.toLowerCase().replace(/[^a-z]/g, '');
+    const twinName = /twincit/.test(cityKey) ? 'Islamabad / Rawalpindi' : (/^r|pindi|rwp|rwl|rawal/.test(cityKey) ? 'Rawalpindi' : 'Islamabad');
+    if (rateRowEl) rateRowEl.textContent = `${fee} ${deliv.isTwin ? twinName : 'nationwide'}`;
     if (cityEl && cityNote) {
-        const typed = cityVal.trim();
-        const fee = `Rs.\u00a0${fmt(deliv.fee)}`;
         const confirmed = !!typed && document.activeElement !== cityEl;
         const errShowing = !document.getElementById('f-city-err')?.classList.contains('hidden');
-        cityNote.className = 'bag-msg' + (confirmed ? ' bag-msg-ok' : '') + (errShowing ? ' hidden' : '');
+        cityNote.className = 'bag-msg bag-msg-ok' + (confirmed && !errShowing ? '' : ' hidden');
         if (confirmed) {
             const shown = typed.replace(/\b\w/g, ch => ch.toUpperCase());
-            setBagMessage(cityNote, BAG_ICON_OK, `Delivery to ${shown} is ${fee}, in 2–5 days.`);
+            setBagMessage(cityNote, BAG_ICON_OK, `Delivery to ${shown} is ${fee}, in 2–5\u00a0days.`);
         } else {
-            cityNote.textContent = deliv.isTwin ? `Islamabad and Rawalpindi delivery ${fee}` : `Nationwide delivery ${fee}`;
+            cityNote.textContent = '';
         }
         cityEl.classList.toggle('bag-input-ok', confirmed && !errShowing);
     }
     // Short form beside the shipping time, which already says cash on delivery
-    if (rateRowEl) rateRowEl.textContent = `Rs. ${deliv.fee.toLocaleString('en-US')} · ${deliv.isTwin ? 'Islamabad / Rawalpindi' : 'Nationwide'}`;
 
     if (totalLabelEl) totalLabelEl.textContent = 'Total';
     totalEl.textContent = `Rs. ${grand.toLocaleString('en-US')}`;
