@@ -124,6 +124,28 @@
         /* Your Ritual Bag: a problem shows under its own field; the pinned footer holds the total, order button, help link and terms */
         #bag-drawer .bag-link { font-size: 13px; color: #4f4b47; text-decoration: underline; text-underline-offset: 3px; background: none; padding: 6px 0; margin: -6px 0; white-space: nowrap; }
         #bag-drawer .bag-link:hover { color: #161311; }
+        /* Bag header and compact product rows */
+        #bag-drawer .bag-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; background: #faf7f2; border-bottom: 1px solid rgba(22,19,17,.12); flex: none; }
+        #bag-drawer .bag-title { font: 400 23px/1.15 "Playfair Display", Georgia, serif; color: #161311; }
+        #bag-drawer .bag-title-count { font: 500 14px/1 Montserrat, sans-serif; color: #6b6661; margin-left: 8px; white-space: nowrap; }
+        #bag-drawer .bag-close { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid rgba(22,19,17,.18); display: flex; align-items: center; justify-content: center; transition: background-color .2s, color .2s; }
+        #bag-drawer .bag-close:hover { background: #282421; color: #faf7f2; }
+        #bag-drawer .bag-items { padding: 16px 20px; }
+        #bag-drawer .bag-line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid rgba(22,19,17,.12); }
+        #bag-drawer .bag-line + .bag-line { margin-top: 14px; }
+        #bag-drawer .bag-line-img { width: 64px; height: 76px; object-fit: cover; border-radius: 10px; background: #e7e0d3; }
+        #bag-drawer .bag-line-name { font: 400 17px/1.25 "Playfair Display", Georgia, serif; color: #161311; }
+        #bag-drawer .bag-line-meta { display: block; font-size: 13px; color: #6b6661; margin-top: 1px; }
+        #bag-drawer .bag-line-price { font: 700 17px/1.25 "Playfair Display", Georgia, serif; align-self: start; white-space: nowrap; }
+        #bag-drawer .bag-qty { display: inline-flex; align-items: center; margin-top: 6px; border: 1px solid #8a857d; border-radius: 999px; }
+        #bag-drawer .bag-qty button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; color: #161311; border-radius: 50%; }
+        #bag-drawer .bag-qty button:hover { color: #7a5c1f; }
+        #bag-drawer .bag-qty button:focus-visible { outline: 2px solid #c8a45d; outline-offset: -2px; }
+        #bag-drawer .bag-qty span { min-width: 18px; text-align: center; font-weight: 700; font-size: 15px; }
+        @media (min-width: 640px) {
+            #bag-drawer .bag-head { padding: 16px 32px; }
+            #bag-drawer .bag-items { padding: 20px 32px; }
+        }
         #bag-drawer .bag-msg { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: #6b6661; margin-top: 6px; }
         #bag-drawer .bag-msg svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
         #bag-drawer .bag-msg-err { color: #b42318; }
@@ -1112,19 +1134,16 @@
     <aside id="bag-drawer" role="dialog" aria-modal="true" aria-label="Your Ritual Bag" inert class="fixed top-0 right-0 w-full max-w-md bg-travertine text-espresso z-50 transform translate-x-full transition-transform duration-500 ease-out flex flex-col justify-between line-l shadow-2xl">
         
         <!-- Pinned Top Header -->
-        <div class="px-5 py-4 sm:px-8 sm:py-6 line-b flex justify-between items-center bg-cream shrink-0">
-            <div>
-                <span class="text-[11px] uppercase tracking-[0.28em] text-gold font-bold block mb-0.5">Order Summary</span>
-                <h3 class="font-playfair text-xl sm:text-2xl">Your Ritual Bag</h3>
-            </div>
-            <button onclick="closeBag()" aria-label="Close Ritual Bag" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-espresso/15 flex items-center justify-center hover:bg-soot hover:text-cream transition-colors">
+        <div class="bag-head">
+            <h3 class="bag-title">Your Ritual Bag<span id="bag-head-count" class="bag-title-count"></span></h3>
+            <button onclick="closeBag()" aria-label="Close Ritual Bag" class="bag-close">
                 <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 384 512" width="0.75em" height="1em" focusable="false"><use href="#ic-xmark"/></svg></i>
             </button>
         </div>
 
         <!-- Unified Scrollable Body (Items + Delivery Details Form scroll together cleanly) -->
         <div id="bag-scroll-body" class="overflow-y-auto grow flex flex-col justify-between">
-            <div id="bag-items" class="p-5 sm:p-8 space-y-5 sm:space-y-6">
+            <div id="bag-items" class="bag-items">
                 <!-- Populated via JS -->
             </div>
 
@@ -1133,7 +1152,7 @@
                 <div id="bag-form-section" class="p-5 sm:px-8 sm:py-6 bg-cream/60 line-t space-y-3">
                     <div class="bag-ship-row pb-3 line-b text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em]">
                         <div class="flex justify-between items-baseline gap-3 text-espresso/60">
-                            <span class="min-w-0"><span class="bag-cod-long">Cash on delivery</span><span class="bag-cod-short">COD</span> · 2–5&nbsp;days</span>
+                            <span class="min-w-0"><span class="bag-cod-long">Cash on delivery</span><span class="bag-cod-short">COD</span> · 2&#8288;–&#8288;5&nbsp;days</span>
                             <span id="bag-delivery-rate" class="font-semibold text-espresso text-right shrink-0">Rs.&nbsp;250 nationwide</span>
                         </div>
                     </div>
@@ -1910,32 +1929,32 @@
                                     <span class="text-[11px] uppercase tracking-[0.2em] text-gold font-semibold">Hover or Tap to Explore</span>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onmouseenter="if(canHover()) showIngredient(0)" onclick="showIngredient(0)" data-idx="0" class="ing-pill bg-espresso text-cream px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Amla</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(1)" onclick="showIngredient(1)" data-idx="1" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Reetha</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(2)" onclick="showIngredient(2)" data-idx="2" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Shikakai</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(3)" onclick="showIngredient(3)" data-idx="3" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Balchar</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(4)" onclick="showIngredient(4)" data-idx="4" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Ratanjot</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(5)" onclick="showIngredient(5)" data-idx="5" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Rosemary Leaves</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(6)" onclick="showIngredient(6)" data-idx="6" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Black Cumin</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(7)" onclick="showIngredient(7)" data-idx="7" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Methi Dana</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(8)" onclick="showIngredient(8)" data-idx="8" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Alsi</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(9)" onclick="showIngredient(9)" data-idx="9" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Nagar Motha</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(10)" onclick="showIngredient(10)" data-idx="10" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Poppy Seeds</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(11)" onclick="showIngredient(11)" data-idx="11" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Aloe Vera</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(12)" onclick="showIngredient(12)" data-idx="12" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Hibiscus</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(13)" onclick="showIngredient(13)" data-idx="13" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Bhringraj</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(0)" onclick="showIngredient(0)" data-idx="0" class="ing-pill bg-espresso text-cream px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Amla</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(1)" onclick="showIngredient(1)" data-idx="1" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Reetha</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(2)" onclick="showIngredient(2)" data-idx="2" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Shikakai</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(3)" onclick="showIngredient(3)" data-idx="3" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Balchar</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(4)" onclick="showIngredient(4)" data-idx="4" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Ratanjot</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(5)" onclick="showIngredient(5)" data-idx="5" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Rosemary Leaves</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(6)" onclick="showIngredient(6)" data-idx="6" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Black Cumin</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(7)" onclick="showIngredient(7)" data-idx="7" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Methi Dana</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(8)" onclick="showIngredient(8)" data-idx="8" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Alsi</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(9)" onclick="showIngredient(9)" data-idx="9" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Nagar Motha</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(10)" onclick="showIngredient(10)" data-idx="10" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Poppy Seeds</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(11)" onclick="showIngredient(11)" data-idx="11" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Aloe Vera</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(12)" onclick="showIngredient(12)" data-idx="12" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Hibiscus</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(13)" onclick="showIngredient(13)" data-idx="13" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Bhringraj</button>
                                 </div>
                             </div>
 
                             <div class="pt-4 line-t">
                                 <span class="text-[11px] uppercase tracking-[0.25em] text-espresso/50 font-bold block mb-3">02 // Unrefined Cold-Pressed Carrier Oils</span>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onmouseenter="if(canHover()) showIngredient(14)" onclick="showIngredient(14)" data-idx="14" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Argan Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(15)" onclick="showIngredient(15)" data-idx="15" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Jojoba Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(16)" onclick="showIngredient(16)" data-idx="16" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Pumpkin Seed Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(17)" onclick="showIngredient(17)" data-idx="17" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Almond Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(18)" onclick="showIngredient(18)" data-idx="18" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Coconut Oil</button>
-                                    <button onmouseenter="if(canHover()) showIngredient(19)" onclick="showIngredient(19)" data-idx="19" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">✦ Sesame Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(14)" onclick="showIngredient(14)" data-idx="14" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Argan Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(15)" onclick="showIngredient(15)" data-idx="15" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Jojoba Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(16)" onclick="showIngredient(16)" data-idx="16" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Pumpkin Seed Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(17)" onclick="showIngredient(17)" data-idx="17" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Almond Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(18)" onclick="showIngredient(18)" data-idx="18" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Coconut Oil</button>
+                                    <button onmouseenter="if(canHover()) showIngredient(19)" onclick="showIngredient(19)" data-idx="19" class="ing-pill bg-sand/70 hover:bg-espresso hover:text-cream text-espresso px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold transition-all">Sesame Oil</button>
                                 </div>
                             </div>
                         </div>
@@ -3504,7 +3523,7 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
         cityNote.className = 'bag-msg bag-msg-ok' + (confirmed && !errShowing ? '' : ' hidden');
         if (confirmed) {
             const shown = typed.replace(/\b\w/g, ch => ch.toUpperCase());
-            setBagMessage(cityNote, BAG_ICON_OK, `Delivery to ${shown} is ${fee}, in 2–5\u00a0days.`);
+            setBagMessage(cityNote, BAG_ICON_OK, `Delivery to ${shown} is ${fee}, in 2\u2060–\u20605\u00a0days.`);
         } else {
             cityNote.textContent = '';
         }
@@ -3586,6 +3605,8 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
             const savedEl = document.getElementById('bag-saved');
 
             const { count, bundlePairs, totalDiscount } = getBagTotals();
+            const headCount = document.getElementById('bag-head-count');
+            if (headCount) headCount.textContent = count ? (count === 1 ? '1 item' : `${count} items`) : '';
             confirmBtn.disabled = !count;
             confirmBtn.classList.toggle('opacity-40', !count);
             confirmBtn.classList.toggle('cursor-not-allowed', !count);
@@ -3651,21 +3672,20 @@ const BLANK_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABA
                 if (bag[k] > 0) {
                     const p = products[k];
                     const sub = p.price * bag[k];
+                    const size = k === 'oil' ? '200 ml' : '20 g, SPF 50';
                     html += `
-                        <div class="flex gap-4 pb-6 line-b items-center">
-                            <img loading="lazy" decoding="async" src="${p.img}" width="80" height="96" alt="${p.name}" class="w-20 h-24 object-cover rounded-xl bg-sand shrink-0">
-                            <div class="grow">
-                                <h4 class="font-playfair text-lg text-espresso">${p.name}</h4>
-                                <span class="text-[11px] uppercase tracking-[0.16em] text-espresso/50 block mb-3">${p.meta}</span>
-                                <div class="flex items-center justify-between">
-                                    <div class="inline-flex items-center border border-espresso/20 rounded-full px-2.5 py-1 gap-3">
-                                        <button onclick="adjustQty('${k}', -1)" aria-label="Decrease quantity" class="w-8 h-8 text-base hover:text-gold font-bold">-</button>
-                                        <span class="text-xs font-bold">${bag[k]}</span>
-                                        <button onclick="adjustQty('${k}', 1)" aria-label="Increase quantity" class="w-8 h-8 text-base hover:text-gold font-bold">+</button>
-                                    </div>
-                                    <span class="font-playfair font-bold text-lg">Rs.&nbsp;${sub.toLocaleString('en-US')}</span>
+                        <div class="bag-line">
+                            <img loading="lazy" decoding="async" src="${p.img}" width="64" height="76" alt="" class="bag-line-img">
+                            <div class="min-w-0">
+                                <h4 class="bag-line-name">${p.name}</h4>
+                                <span class="bag-line-meta">${size}</span>
+                                <div class="bag-qty">
+                                    <button type="button" onclick="adjustQty('${k}', -1)" aria-label="Remove one ${p.name}">−</button>
+                                    <span aria-label="Quantity ${bag[k]}">${bag[k]}</span>
+                                    <button type="button" onclick="adjustQty('${k}', 1)" aria-label="Add one more ${p.name}">+</button>
                                 </div>
                             </div>
+                            <span class="bag-line-price">Rs.&nbsp;${sub.toLocaleString('en-US')}</span>
                         </div>
                     `;
                 }
