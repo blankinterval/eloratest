@@ -48,6 +48,15 @@
         footer nav a { text-decoration: none; padding: 6px 2px; }
         footer nav a:hover, footer nav a[aria-current] { color: #c8a45d; }
         footer small { display: block; font-size: 11px; letter-spacing: 0.12em; color: rgba(250,247,242,0.5); }
+        /* Phones: bigger small text, and 44px tap areas for the links at the bottom */
+        @media (max-width: 639px), (max-width: 1023px) and (max-height: 480px) {
+            .kicker { font-size: 13px; letter-spacing: 0.18em; }
+            .updated, footer { font-size: 14px; }
+            .btn { font-size: 13px; letter-spacing: 0.12em; }
+            footer nav { gap: 0 18px; }
+            footer nav a { padding: 13px 4px; }
+            footer small { font-size: 13px; letter-spacing: 0.05em; }
+        }
         @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
     </style>
 </head>
