@@ -604,13 +604,6 @@
             );
         }
 
-        /* Trims thin top/bottom letterbox bars on 9:16 review thumbnails */
-        .review-thumb-crop {
-            object-fit: cover;
-            object-position: center 50%;
-            transform: scale(1.08);
-        }
-
         /* Below-the-fold rendering optimization for mobile devices */
         #herbarium, #patronage, #faq {
             content-visibility: auto;
@@ -935,13 +928,6 @@
             #infusion .step-title { font-size: 1.35rem; }
             #infusion .step-desc { font-size: 12.5px; line-height: 1.5; }
         }
-        /* 5. Review cards on tablet/desktop: md:line-r and md:line-b are used in the HTML but are not Tailwind classes and were
-              never defined. Two-class selectors so they beat Tailwind's md:border-0 whatever the file order. */
-        @media (min-width: 768px) {
-            .review-card.md\:line-r { border-right: 1px solid rgba(22, 19, 17, 0.12); }
-            .review-card.md\:line-b { border-bottom: 1px solid rgba(22, 19, 17, 0.12); }
-        }
-
         /* 6. If WhatsApp does not open by itself, the manual link turns green so it stands out */
         #bag-drawer #wa-retry.wa-retry-hot { background: #0f7a3f; color: #fff; font-weight: 700; }
 
@@ -1057,7 +1043,6 @@
     <style id="label-fixes">
         /* Label clean-up (Dec 2026) */
         .ing-pill { text-transform: none; letter-spacing: 0.03em; font-size: 12px; }
-        .rv-meta { text-transform: none; letter-spacing: 0.01em; font-size: 13px; }
         .legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; padding-top: 20px; font-size: 12px; letter-spacing: 0.04em; }
         .legal-links a { color: rgba(250,247,242,0.65); text-decoration: none; padding: 8px 2px; transition: color .3s; }
         .legal-links a:hover { color: #c8a45d; }
@@ -1124,19 +1109,16 @@
             #ing-lens-stage .lens-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
             #mobile-herb-pills { gap: 8px; }
             #mobile-herb-pills .ing-pill { font-size: 14px; letter-spacing: 0; min-height: 36px; padding: 0 12px; }
-            .pill-hint, main .rv-meta { font-size: 14px; }
-            main .rv-meta { letter-spacing: 0.01em; }
+            .pill-hint { font-size: 14px; }
 
             /* Checkout bar at the bottom of the screen */
             #mobile-buybar #buybar-total ~ span { white-space: nowrap; }
             #mobile-buybar #buybar-summary { font-size: 12px; letter-spacing: 0.03em; }
             #mobile-buybar-btn { flex: none; padding: 0 16px; }
 
-            /* Family photo label, review heading and the last two buttons */
+            /* Family photo label and the last two buttons */
             #patronage figure .uppercase { font-size: clamp(11px, 3.2vw, 13px); letter-spacing: 0.04em; }
             #patronage figure .italic { font-size: clamp(12px, 3.4vw, 14px); }
-            #patronage .swipe-hint { white-space: nowrap; }
-            #patronage .review-card .text-\[\#25D366\] { letter-spacing: 0.04em; white-space: nowrap; }
             main .cta-row > * { letter-spacing: 0.07em; padding-left: 20px; padding-right: 20px; }
             main .cta-row [data-elora], #mobile-drawer nav [data-elora] { white-space: nowrap; }
 
@@ -1186,7 +1168,6 @@
             .pill-hint { font-size: 13px; }
             #ing-type, #table-overview-btn, #table-overview-btn .ic-w { font-size: 10px; letter-spacing: 0.02em; white-space: nowrap; }
             #ing-type .type-long { display: block; }                      /* no room beside "Full table", so it takes two lines */
-            main .review-card .tracking-\[0\.16em\] { font-size: 12px; letter-spacing: 0.02em; }
             main .cta-row > * { font-size: 12px; letter-spacing: 0.01em; }
         }
     </style>
@@ -1239,6 +1220,70 @@
         @media (min-width: 560px) and (max-width: 700px) and (max-height: 480px) {
             #bag-drawer .bag-foot { padding-left: 14px; padding-right: 14px; }
             #bag-drawer .bag-cta { font-size: 13px; }
+        }
+    </style>
+    <style id="reviews-css">
+        /* Customer reviews (Jan 2027): one rounded panel of three cards on tablets and desktop, swipeable cards on phones.
+           To add a review, copy an <article class="review-card">; the phone dots update by themselves. */
+        .rv-title { font-size: 42px; line-height: 1.15; }
+        .rv-track { border: 1px solid rgba(22, 19, 17, 0.14); border-radius: 16px; overflow: hidden; background: #f3efe6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .review-card { display: flex; flex-direction: column; padding: 34px 34px 28px; background: #f3efe6; }
+        .review-card + .review-card { border-left: 1px solid rgba(22, 19, 17, 0.12); }
+        .rv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 22px; }
+        .rv-stars { display: inline-flex; gap: 4px; color: #7a5c1f; font-size: 15px; }
+        .rv-ok { display: inline-flex; align-items: center; gap: 6px; color: #0f7a3f; font-size: 13px; font-weight: 600; }
+        .rv-quote { flex: 1; margin-bottom: 26px; font-size: 23px; line-height: 1.48; text-wrap: pretty; }
+        .rv-pill { display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 22px; padding: 10px; text-align: left; text-decoration: none; color: inherit;
+            background: #fffdf8; border: 1px solid rgba(22, 19, 17, 0.12); border-radius: 14px; cursor: pointer; transition: border-color .2s; }
+        .rv-pill:hover { border-color: #c8a45d; }
+        .rv-pill:focus-visible { outline-color: #7a5c1f; }
+        .rv-pics { display: flex; gap: 4px; flex: none; }
+        .rv-pic { position: relative; width: 54px; height: 68px; border-radius: 8px; overflow: hidden; background: #e7e0d3; }
+        .rv-pic.wide { width: 112px; }
+        .rv-pic.wide img { width: 100%; height: 100%; object-fit: cover; }
+        /* Each customer picture holds two photos side by side. These frames show the left and the right one without its blurred border. */
+        .rv-pic .half { position: absolute; top: -100%; width: 217%; max-width: none; height: auto; }
+        .rv-pic .half.l { left: -6%; }
+        .rv-pic .half.r { left: -112%; }
+        .rv-pill b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+        .rv-pill small { font-size: 13.5px; font-weight: 500; color: #7a5c1f; }
+        .rv-pill .ic-w { margin-left: auto; padding-right: 8px; font-size: 15px; color: #5c5650; }
+        .rv-who { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 18px; border-top: 1px solid rgba(22, 19, 17, 0.12); font-size: 14px; color: #5c5650; }
+        .rv-who b { font-size: 15px; color: #161311; }
+        @media (min-width: 768px) and (max-width: 1199px) {   /* tablets and small laptops */
+            .review-card { padding: 26px 20px 22px; }
+            .rv-quote { font-size: 20px; }
+            .rv-pill { gap: 10px; padding: 8px; }
+            .rv-pic { width: 40px; height: 54px; }
+            .rv-pic.wide { width: 84px; }
+            .rv-pill b { font-size: 14px; }
+            .rv-pill .ic-w { padding-right: 2px; }
+        }
+        @media (min-width: 768px) and (max-width: 1023px) {   /* three narrow cards: photos above their label, name above the product */
+            .rv-pill { flex-wrap: wrap; }
+            .rv-pics { width: 100%; }
+            .rv-pill .ic-w { display: none; }
+            .rv-who { flex-direction: column; align-items: flex-start; gap: 2px; }
+        }
+        @media (max-width: 767px) {   /* phones: swipe from card to card, the next one shows at the screen edge */
+            .rv-title { font-size: 27px; }
+            .rv-track { display: flex; gap: 14px; margin: 0 -16px; padding: 0 16px; border: 0; border-radius: 0; background: none; overflow-x: auto; overflow-y: hidden; }
+            .review-card, .review-card + .review-card { flex: none; width: min(80vw, 320px); padding: 22px 20px 18px; border: 1px solid rgba(22, 19, 17, 0.14); border-radius: 16px; }
+            .rv-top { margin-bottom: 16px; }
+            .rv-quote { margin-bottom: 20px; font-size: 20px; line-height: 1.45; }
+            .rv-pill { gap: 10px; margin-bottom: 18px; padding: 8px; }
+            .rv-pic { width: 40px; height: 54px; }
+            .rv-pic.wide { width: 84px; }
+            .rv-pill b { font-size: 14px; }
+            .rv-pill .ic-w { padding-right: 4px; }
+            .rv-who { padding-top: 14px; }
+        }
+        @media (min-width: 640px) and (max-width: 767px) { .rv-track { margin: 0 -40px; padding: 0 40px; } }
+        @media (max-width: 389px) { .rv-pic { width: 34px; } .rv-pic.wide { width: 72px; } }
+        @media (max-width: 359px) {   /* very small phones */
+            .rv-title { font-size: 24px; }
+            .review-card, .review-card + .review-card { padding-left: 16px; padding-right: 16px; }
+            .rv-pill .ic-w { display: none; }
         }
     </style>
 </head>
@@ -2238,7 +2283,7 @@
             </div>
         </section>
 
-        <!-- 6. OUR PHILOSOPHY & CUSTOMER REVIEWS (Option A: Compact Customer Photo Pill + Tap-to-Zoom Lightbox) -->
+        <!-- 6. OUR PHILOSOPHY & CUSTOMER REVIEWS (photo buttons open the lightbox) -->
         <section id="patronage" class="relative overflow-x-clip py-12 lg:py-28 bg-cream line-b">
             <div class="max-w-[1700px] mx-auto px-4 sm:px-10 lg:px-14">
                 
@@ -2250,98 +2295,55 @@
                     </p>
                     <p class="font-greatvibes text-3xl sm:text-5xl text-gold leading-[1.15]"><span class="block">Because you deserve the best</span><span class="block lg:pl-24">— Rabi</span></p></div><figure class="reveal relative m-0 w-full max-w-[460px] lg:max-w-none mx-auto aspect-[4/4.6] sm:aspect-[4/5] rounded-2xl overflow-hidden bg-espresso shadow-md border border-espresso/10"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="oil-ritual-800.jpg" data-srcset="oil-ritual-800.jpg 800w, oil-ritual-1400.jpg 1400w" sizes="(min-width:1280px) 500px, (min-width:1024px) 40vw, (min-width:640px) 460px, 92vw" width="1400" height="1875" alt="A mother applying Elora Herbal Hair Oil to her daughter&#39;s hair" class="w-full h-full object-cover" style="object-position:center 38%"><figcaption class="absolute bottom-3 left-3 right-3 bg-espresso/75 backdrop-blur-md text-cream px-4 py-2 rounded-lg border border-white/15 flex justify-between items-center gap-2"><span class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold whitespace-nowrap">Generations of Care</span><span class="text-gold font-playfair italic text-[11px] sm:text-xs whitespace-nowrap">A Ritual Shared</span></figcaption></figure></div>
 
-                <div class="flex items-end justify-between mb-5 sm:mb-10 gap-2 reveal">
-                    <div>
-                        <span class="text-[11px] sm:text-[11px] uppercase tracking-[0.3em] text-gold font-bold block mb-1">What Our Customers Say</span>
-                        <h3 class="font-playfair text-xl sm:text-4xl text-espresso">Real People. Real Results.</h3>
-                    </div>
-                    <span class="swipe-hint text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-espresso/60 font-bold">
-                        <span class="md:hidden">Swipe &rarr;</span>
-                        <span class="hidden md:inline">Customer Reviews</span>
-                    </span>
+                <div class="mb-5 sm:mb-10 reveal">
+                    <span class="text-[11px] uppercase tracking-[0.3em] text-gold font-bold block mb-1">What Our Customers Say</span>
+                    <h3 class="rv-title font-playfair text-espresso">Real People. Real Results.</h3>
                 </div>
 
-                <div id="reviews-track" class="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar gap-3.5 md:gap-0 md:border-t md:border-l border-espresso/15 md:bg-travertine pb-2 md:pb-0 reveal">
-                    
-                    <!-- Review 1: Alishba A. (With Customer Hair Photo Pill) -->
-                    <article class="review-card w-[82vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-center p-5 sm:p-8 bg-travertine border border-espresso/15 md:border-0 md:line-r md:line-b rounded-2xl md:rounded-none flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center mb-4 sm:mb-6">
-                                <div class="text-gold text-[11px] sm:text-[11px] flex gap-1" role="img" aria-label="Rated 5 out of 5"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i></div>
-                                <span class="text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-[#25D366] font-bold"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-circle-check"/></svg></i> Verified</span>
-                            </div>
-                            <p class="font-playfair text-sm sm:text-lg text-espresso leading-relaxed mb-5 sm:mb-6">
-                                "Been using the hair oil for a month now, my hair feel softer and with a lot of volume. Definitely recommended."
-                            </p>
+                <div id="reviews-track" class="rv-track snap-x snap-mandatory no-scrollbar reveal">
+                    <!-- Review 1: Alishba A. (two hair photos) -->
+                    <article class="review-card snap-center">
+                        <div class="rv-top">
+                            <span class="rv-stars" role="img" aria-label="Rated 5 out of 5"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i></span>
+                            <span class="rv-ok"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-circle-check"/></svg></i>Verified</span>
                         </div>
-                        <div>
-                            <button type="button" onclick="openReviewLightbox('review-1.webp', 'Alishba A. — Herbal Hair Oil Result')" class="mb-4 w-full p-2 rounded-xl bg-cream border border-espresso/12 hover:border-gold transition-colors flex items-center justify-between gap-3 text-left group cursor-pointer">
-                                <span class="flex items-center gap-3">
-                                    <span class="w-11 h-11 rounded-lg overflow-hidden bg-espresso shrink-0 border border-espresso/15">
-                                        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="review-1-thumb.webp" width="88" height="88" alt="Alishba A. hair oil result" class="w-full h-full review-thumb-crop transition-transform duration-300 group-hover:scale-125">
-                                    </span>
-                                    <span>
-                                        <span class="text-[10px] uppercase tracking-[0.16em] font-bold text-espresso block">Customer Photo</span>
-                                        <span class="text-[11px] text-gold font-medium">Tap to view result</span>
-                                    </span>
-                                </span>
-                                <i class="ic-w text-xs text-espresso/50 group-hover:text-gold pr-2 pointer-events-none" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-magnifying-glass-plus"/></svg></i>
-                            </button>
-                            <div class="pt-3.5 sm:pt-4 line-t flex justify-between items-center text-[11px] sm:text-[11px] uppercase tracking-[0.18em] rv-meta">
-                                <span class="font-bold text-espresso">Alishba A.</span>
-                                <span class="text-espresso/55 font-semibold">Herbal Hair Oil</span>
-                            </div>
-                        </div>
+                        <p class="rv-quote font-playfair text-espresso">“Been using the hair oil for a month now, my hair feel softer and with a lot of volume. Definitely recommended.”</p>
+                        <button type="button" onclick="openReviewLightbox('review-1.webp', 'Alishba A. — Herbal Hair Oil Result')" class="rv-pill">
+                            <span class="rv-pics"><span class="rv-pic"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="review-1-thumb.webp" width="200" height="356" alt="" class="half l"></span><span class="rv-pic"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="review-1-thumb.webp" width="200" height="356" alt="" class="half r"></span></span>
+                            <span><b>Alishba’s photos</b><small>Tap to enlarge</small></span>
+                            <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-magnifying-glass-plus"/></svg></i>
+                        </button>
+                        <div class="rv-who"><b>Alishba A.</b><span>Herbal Hair Oil</span></div>
                     </article>
 
-                    <!-- Review 2: Hifza M. (With Customer Cream Photo Pill) -->
-                    <article class="review-card w-[82vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-center p-5 sm:p-8 bg-travertine border border-espresso/15 md:border-0 md:line-r md:line-b rounded-2xl md:rounded-none flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center mb-4 sm:mb-6">
-                                <div class="text-gold text-[11px] sm:text-[11px] flex gap-1" role="img" aria-label="Rated 5 out of 5"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i></div>
-                                <span class="text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-[#25D366] font-bold"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-circle-check"/></svg></i> Verified</span>
-                            </div>
-                            <p class="font-playfair text-sm sm:text-lg text-espresso leading-relaxed mb-5 sm:mb-6">
-                                "The results of the face cream are good although I just started using it."
-                            </p>
+                    <!-- Review 2: Hifza M. (two cream photos) -->
+                    <article class="review-card snap-center">
+                        <div class="rv-top">
+                            <span class="rv-stars" role="img" aria-label="Rated 5 out of 5"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i></span>
+                            <span class="rv-ok"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-circle-check"/></svg></i>Verified</span>
                         </div>
-                        <div>
-                            <button type="button" onclick="openReviewLightbox('review-2.webp', 'Hifza M. — Brightening Cream Result')" class="mb-4 w-full p-2 rounded-xl bg-cream border border-espresso/12 hover:border-gold transition-colors flex items-center justify-between gap-3 text-left group cursor-pointer">
-                                <span class="flex items-center gap-3">
-                                    <span class="w-11 h-11 rounded-lg overflow-hidden bg-espresso shrink-0 border border-espresso/15">
-                                        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="review-2-thumb.webp" width="88" height="88" alt="Hifza M. brightening cream result" class="w-full h-full review-thumb-crop transition-transform duration-300 group-hover:scale-125">
-                                    </span>
-                                    <span>
-                                        <span class="text-[10px] uppercase tracking-[0.16em] font-bold text-espresso block">Customer Photo</span>
-                                        <span class="text-[11px] text-gold font-medium">Tap to view result</span>
-                                    </span>
-                                </span>
-                                <i class="ic-w text-xs text-espresso/50 group-hover:text-gold pr-2 pointer-events-none" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-magnifying-glass-plus"/></svg></i>
-                            </button>
-                            <div class="pt-3.5 sm:pt-4 line-t flex justify-between items-center text-[11px] sm:text-[11px] uppercase tracking-[0.18em] rv-meta">
-                                <span class="font-bold text-espresso">Hifza M.</span>
-                                <span class="text-espresso/55 font-semibold">Brightening Cream</span>
-                            </div>
-                        </div>
+                        <p class="rv-quote font-playfair text-espresso">“The results of the face cream are good although I just started using it.”</p>
+                        <button type="button" onclick="openReviewLightbox('review-2.webp', 'Hifza M. — Brightening Cream Result')" class="rv-pill">
+                            <span class="rv-pics"><span class="rv-pic"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="review-2-thumb.webp" width="200" height="356" alt="" class="half l"></span><span class="rv-pic"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="review-2-thumb.webp" width="200" height="356" alt="" class="half r"></span></span>
+                            <span><b>Hifza’s photos</b><small>Tap to enlarge</small></span>
+                            <i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-magnifying-glass-plus"/></svg></i>
+                        </button>
+                        <div class="rv-who"><b>Hifza M.</b><span>Brightening Cream</span></div>
                     </article>
 
-                    <!-- Review 3: Sidra Ch. (Authentic Text-Only Review) -->
-                    <article class="review-card w-[82vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-center p-5 sm:p-8 bg-travertine border border-espresso/15 md:border-0 md:line-r md:line-b rounded-2xl md:rounded-none flex flex-col justify-between">
-                        <div>
-                            <div class="flex justify-between items-center mb-4 sm:mb-6">
-                                <div class="text-gold text-[11px] sm:text-[11px] flex gap-1" role="img" aria-label="Rated 5 out of 5"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i></div>
-                                <span class="text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-[#25D366] font-bold"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-circle-check"/></svg></i> Verified</span>
-                            </div>
-                            <p class="font-playfair text-sm sm:text-lg text-espresso leading-relaxed mb-5 sm:mb-8">
-                                "I am using the hair oil for 2 months and loving it so far."
-                            </p>
+                    <!-- Review 3: Sidra Ch. (no customer photo, so it links to the product) -->
+                    <article class="review-card snap-center">
+                        <div class="rv-top">
+                            <span class="rv-stars" role="img" aria-label="Rated 5 out of 5"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 576 512" width="1.125em" height="1em" focusable="false"><use href="#ic-star"/></svg></i></span>
+                            <span class="rv-ok"><i class="ic-w" aria-hidden="true"><svg class="ic" viewBox="0 0 512 512" width="1em" height="1em" focusable="false"><use href="#ic-circle-check"/></svg></i>Verified</span>
                         </div>
-                        <div class="pt-3.5 sm:pt-4 line-t flex justify-between items-center text-[11px] sm:text-[11px] uppercase tracking-[0.18em] rv-meta">
-                            <span class="font-bold text-espresso">Sidra Ch.</span>
-                            <span class="text-espresso/55 font-semibold">Herbal Hair Oil</span>
-                        </div>
+                        <p class="rv-quote font-playfair text-espresso">“I am using the hair oil for 2 months and loving it so far.”</p>
+                        <a href="#crown-mobile" onclick="this.hash = window.matchMedia('(min-width:1024px)').matches ? 'crown' : 'crown-mobile'" class="rv-pill">
+                            <span class="rv-pics"><span class="rv-pic wide"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" loading="lazy" decoding="async" data-src="oil-pour-thumb.webp" width="336" height="204" alt=""></span></span>
+                            <span><b>Herbal Hair Oil</b><small>See the product</small></span>
+                        </a>
+                        <div class="rv-who"><b>Sidra Ch.</b><span>Herbal Hair Oil</span></div>
                     </article>
-
                 </div>
 
                 <!-- Mobile Review Carousel Pagination Dots (44x44px Touch Target Wrappers with Compact Visual Dots) -->
